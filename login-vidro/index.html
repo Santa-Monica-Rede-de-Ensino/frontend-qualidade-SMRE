@@ -159,6 +159,9 @@
     display: grid; place-items: center;
   }
   .olho:hover { opacity: 1; }
+  /* Olho riscado = senha escondida; sem risco = senha à mostra */
+  .olho[aria-pressed="true"] .risco { display: none; }
+  .olho[aria-pressed="true"] { opacity: 1; }
 
   .entrar {
     width: 100%; height: clamp(42px, 6.4vh, 50px);
@@ -237,8 +240,8 @@
       </div>
       <div class="caixa">
         <input class="campo" id="senha" type="password" placeholder="Senha" aria-label="Senha">
-        <button class="olho" type="button" aria-label="Mostrar senha" onclick="const s=document.getElementById('senha'); s.type = s.type === 'password' ? 'text' : 'password'">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <button class="olho" type="button" aria-label="Mostrar senha" aria-pressed="false" onclick="alternarSenha(this)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="3" y1="3" x2="21" y2="21"/></svg>
         </button>
       </div>
 
@@ -269,6 +272,14 @@
 </div>
 
 <script>
+  function alternarSenha(botao) {
+    const senha = document.getElementById('senha');
+    const mostrando = senha.type === 'password';
+    senha.type = mostrando ? 'text' : 'password';
+    botao.setAttribute('aria-pressed', mostrando);
+    botao.setAttribute('aria-label', mostrando ? 'Esconder senha' : 'Mostrar senha');
+  }
+
   const params = new URLSearchParams(location.search);
   const estado = { opcao: params.get('opcao') || 'b', tela: params.get('tela') || 'pc' };
 
