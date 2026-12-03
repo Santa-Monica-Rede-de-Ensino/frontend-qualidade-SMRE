@@ -194,7 +194,25 @@
   .perfis-cab h2 { margin: 0; }
   .perfis-cab .estado { font-size: .85rem; color: var(--texto-suave); }
   .perfis-cab .estado b { color: var(--azul); }
-  .perfis-cab .btn { margin-left: auto; padding: 8px 14px; }
+  .botoes-perfil { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .perfis-cab .btn { padding: 8px 14px; }
+  .aviso-impacto { background: #fff3e8; color: #7a4210; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; line-height: 1.55; font-size: .92rem; }
+  .aviso-impacto b { display: block; color: #5c3009; }
+  .aviso-impacto .mais { color: var(--verde); font-weight: 900; }
+  .aviso-impacto .menos { color: var(--vermelho); font-weight: 900; }
+
+  /* grupos do documento */
+  .grupos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; font-size: .9rem; color: var(--texto-suave); }
+  .grupos > span { font-weight: 700; color: var(--texto); }
+  .grupo { display: inline-flex; align-items: center; border: 1.5px solid var(--linha); background: #fff; border-radius: 10px; overflow: hidden; }
+  .grupo button { border: 0; background: none; cursor: pointer; padding: 7px 10px; }
+  .grupo .g-nome { font-weight: 700; color: var(--texto-suave); }
+  .grupo .g-nome small { font-weight: 400; margin-left: 4px; }
+  .grupo .g-tira { color: #98a3ae; padding-left: 2px; }
+  .grupo.atual { border-color: var(--azul); box-shadow: inset 0 0 0 1px var(--azul); }
+  .grupo.atual .g-nome { color: var(--azul); }
+  .grupos .ou { font-weight: 900; color: var(--laranja-escuro); font-size: .8rem; }
+  .grupos .mais-grupo { border: 1.5px dashed #9ec3e3; background: none; color: var(--azul); border-radius: 10px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
   .perfil {
     border: 1.5px solid var(--linha); background: #fff; border-radius: 12px; padding: 8px 12px; cursor: pointer; text-align: left;
     display: grid; gap: 2px; min-width: 170px; max-width: 260px;
@@ -457,6 +475,7 @@
 
     <!-- Perfis salvos: aparecem nas três opções da tela 2 -->
     <div class="cartao perfis" data-tela="ver" id="perfis"></div>
+    <div class="grupos" data-tela="ver" id="grupos"></div>
 
     <!-- 2A · conjuntos -->
     <section data-tela="ver" data-op="a">
@@ -475,7 +494,7 @@
               <circle cx="255" cy="125" r="105" fill="#00A6E4" fill-opacity=".10" stroke="#00A6E4" stroke-width="2"/>
               <circle cx="200" cy="215" r="105" fill="#7a5af5" fill-opacity=".08" stroke="#7a5af5" stroke-width="2"/>
               <g clip-path="url(#cU)"><g clip-path="url(#cS)"><circle cx="200" cy="215" r="105" fill="#F5821F" fill-opacity=".9" stroke="#fff" stroke-width="2"/></g></g>
-              <text x="200" y="158" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" data-total>0</text>
+              <text x="200" y="158" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" data-total-grupo>0</text>
               <text x="200" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">pessoas</text>
               <text x="70" y="30" font-size="13" font-weight="900" fill="#006CB5">Unidades</text>
               <text x="70" y="46" font-size="12" fill="#5f6d7c" data-venn="unidades"></text>
@@ -558,8 +577,20 @@
   ];
 
   // Vazio numa dimensão = todas. Dentro da dimensão vale "ou"; entre dimensões vale "e".
-  const sel = { unidades: new Set(), setores: new Set(['Pedagógico', 'Secretaria']), cargos: new Set(['Coordenador', 'Diretor']) };
+  // Um documento pode ter vários grupos: vê quem cabe em pelo menos um deles.
+  const novoGrupo = (u = [], s = [], c = [], base = null) => ({ unidades: new Set(u), setores: new Set(s), cargos: new Set(c), base });
+  const grupos = [novoGrupo([], ['Pedagógico', 'Secretaria'], ['Coordenador', 'Diretor'])];
+  let sel = grupos[0];
   const ativo = d => sel[d].size ? [...sel[d]] : DIMS[d].itens;
+  const cabe = (g, u, s, c) => (!g.unidades.size || g.unidades.has(u)) && (!g.setores.size || g.setores.has(s)) && (!g.cargos.size || g.cargos.has(c));
+  // Soma por célula unidade×setor×cargo; cada célula entra uma vez, por mais grupos que a peguem.
+  // No sistema real a conta é por CPF, para quem tem dois vínculos também contar uma vez só.
+  function alcance(gs, soUnidade) {
+    let t = 0;
+    for (const u of soUnidade ? [soUnidade] : DIMS.unidades.itens) for (const s of DIMS.setores.itens) for (const c of DIMS.cargos.itens)
+      if (gs.some(g => cabe(g, u, s, c))) t += qtd(u, s, c);
+    return t;
+  }
 
   function soma(us, ss, cs) {
     let t = 0; for (const u of us) for (const s of ss) for (const c of cs) t += qtd(u, s, c); return t;
@@ -572,9 +603,11 @@
     const us = d === 'unidades' ? [item] : DIMS.unidades.itens, ss = d === 'setores' ? [item] : DIMS.setores.itens, cs = d === 'cargos' ? [item] : DIMS.cargos.itens;
     return soma(us, ss, cs);
   }
-  function textoDim(d) { return sel[d].size ? lista([...sel[d]]) : 'qualquer ' + DIMS[d].singular; }
+  function textoDim(g, d) { return g[d].size ? lista([...g[d]]) : 'qualquer ' + DIMS[d].singular; }
+  const fraseGrupo = g => `quem é de <b>${textoDim(g, 'unidades')}</b>, ${g.setores.size ? 'do setor ' : 'de '}<b>${textoDim(g, 'setores')}</b> e ${g.cargos.size ? 'com cargo ' : 'com '}<b>${textoDim(g, 'cargos')}</b>`;
   function textoRegra() {
-    return `Vê quem é de <b>${textoDim('unidades')}</b>, do setor <b>${textoDim('setores')}</b> e com cargo <b>${textoDim('cargos')}</b>.`;
+    if (grupos.length === 1) return `Vê ${fraseGrupo(grupos[0])}.`;
+    return 'Vê:' + grupos.map((g, i) => `<br>${i ? '<b>ou</b> ' : ''}${fraseGrupo(g)}`).join('') + '.';
   }
 
   // ---------- pedaços reaproveitados ----------
@@ -588,21 +621,19 @@
   }
 
   function resultadoHTML() {
-    const t = soma(ativo('unidades'), ativo('setores'), ativo('cargos'));
-    const linhas = DIMS.unidades.itens.map(u => {
-      const tot = soma([u], DIMS.setores.itens, DIMS.cargos.itens);
-      const v = sel.unidades.size && !sel.unidades.has(u) ? 0 : soma([u], ativo('setores'), ativo('cargos'));
-      return { u, v, tot };
-    });
+    const t = alcance(grupos);
+    const linhas = DIMS.unidades.itens.map(u => ({ u, v: alcance(grupos, u), tot: soma([u], DIMS.setores.itens, DIMS.cargos.itens) }));
     const pessoa = PESSOAS[verComo];
-    const vê = (!sel.unidades.size || sel.unidades.has(pessoa.u)) && (!sel.setores.size || sel.setores.has(pessoa.s)) && (!sel.cargos.size || sel.cargos.has(pessoa.c));
-    const motivo = !vê ? (sel.unidades.size && !sel.unidades.has(pessoa.u) ? `a unidade ${pessoa.u} não foi escolhida`
-                       : sel.setores.size && !sel.setores.has(pessoa.s) ? `o setor ${pessoa.s} não foi escolhido`
-                       : `o cargo ${pessoa.c} não foi escolhido`) : '';
+    const vê = grupos.some(g => cabe(g, pessoa.u, pessoa.s, pessoa.c));
+    const motivoDe = g => g.unidades.size && !g.unidades.has(pessoa.u) ? `a unidade ${pessoa.u} não foi escolhida`
+                       : g.setores.size && !g.setores.has(pessoa.s) ? `o setor ${pessoa.s} não foi escolhido`
+                       : `o cargo ${pessoa.c} não foi escolhido`;
+    const motivo = vê ? '' : grupos.length === 1 ? motivoDe(grupos[0])
+                 : grupos.map((g, i) => `no grupo ${i + 1}, ${motivoDe(g)}`).join('; ');
     return `
       <h2>Quem vai receber</h2>
       <div class="numero">${fmt(t)}</div>
-      <p class="numero-leg">de ${fmt(TOTAL)} colaboradores vão ver este documento</p>
+      <p class="numero-leg">de ${fmt(TOTAL)} colaboradores vão ver este documento. Cada pessoa conta uma vez, mesmo que caiba em dois grupos ou tenha dois vínculos.</p>
       <div class="regra" style="margin-bottom:16px">${textoRegra()}</div>
       <div class="medidores" role="list" aria-label="Pessoas que vão ver, por unidade">
         ${linhas.map(l => `<div class="medidor ${l.v ? '' : 'zero'}" role="listitem" title="${l.u}: ${l.v} de ${l.tot} colaboradores">
@@ -635,19 +666,50 @@
     { nome: 'TI e Qualidade', usos: 4, unidades: ['Central Administrativa'], setores: ['TI', 'CSC - Qualidade'], cargos: [] },
     { nome: 'Manutenção da Zona Oeste', usos: 2, unidades: ['Campo Grande', 'Bangu'], setores: ['Manutenção'], cargos: [] },
   ];
+  grupos[0].base = PERFIS[0];
   let salvandoPerfil = false;
   const mesmo = (a, b) => a.length === b.size && a.every(x => b.has(x));
-  const perfilAtual = () => PERFIS.find(p => ['unidades', 'setores', 'cargos'].every(d => mesmo(p[d], sel[d])));
+  const perfilDe = g => PERFIS.find(p => ['unidades', 'setores', 'cargos'].every(d => mesmo(p[d], g[d])));
+  const perfilAtual = () => perfilDe(sel);
   function resumoPerfil(p) {
     const t = soma(p.unidades.length ? p.unidades : DIMS.unidades.itens, p.setores.length ? p.setores : DIMS.setores.itens, p.cargos.length ? p.cargos : DIMS.cargos.itens);
     const partes = ['unidades', 'setores', 'cargos'].filter(d => p[d].length).map(d => p[d].join(', '));
     return `${partes.join(' · ') || 'Sem filtro'} · ${fmt(t)} pessoas`;
   }
+  // Impacto de trocar as escolhas de um perfil: quem entra e quem sai nos documentos que já o usam
+  function impacto(p, g) {
+    const antes = novoGrupo(p.unidades, p.setores, p.cargos);
+    let mais = 0, menos = 0;
+    for (const u of DIMS.unidades.itens) for (const s of DIMS.setores.itens) for (const c of DIMS.cargos.itens) {
+      const a = cabe(antes, u, s, c), d = cabe(g, u, s, c);
+      if (d && !a) mais += qtd(u, s, c); if (a && !d) menos += qtd(u, s, c);
+    }
+    return { mais, menos };
+  }
+  let confirmandoEdicao = false;
   function perfisHTML() {
     const atual = perfilAtual();
-    const estado = atual ? `Usando o perfil <b>${atual.nome}</b>` : 'Escolha personalizada, ainda sem nome';
-    return `<div class="perfis-cab"><h2>Perfis salvos</h2><span class="estado">${estado}</span>
-        ${atual ? '' : '<button class="btn btn-sec" data-salvar-perfil>Salvar como perfil</button>'}</div>
+    const base = sel.base;
+    const mudou = base && base !== atual;
+    const estado = atual ? `Usando o perfil <b>${atual.nome}</b>`
+                 : mudou ? `Você mudou o perfil <b>${base.nome}</b>` : 'Escolha personalizada, ainda sem nome';
+    const botoes = atual ? '' : mudou
+      ? `<button class="btn btn-sec" data-atualizar-perfil>Atualizar “${base.nome}”</button><button class="btn btn-fant" data-salvar-perfil style="margin-left:0">Salvar como perfil novo</button>`
+      : '<button class="btn btn-sec" data-salvar-perfil>Salvar como perfil</button>';
+    let aviso = '';
+    if (mudou && confirmandoEdicao) {
+      const { mais, menos } = impacto(base, sel);
+      aviso = `<div class="aviso-impacto" role="alert">
+        <b>“${base.nome}” é usado em ${base.usos} documentos já publicados.</b>
+        Se atualizar, a mudança vale para todos eles: <span class="mais">+${fmt(mais)} pessoas passam a ver</span> e
+        <span class="menos">−${fmt(menos)} deixam de ver</span>.
+        <div class="acoes" style="justify-content:flex-start;margin-top:10px">
+          <button class="btn btn-pri" data-confirmar-atualizacao>Atualizar os ${base.usos} documentos</button>
+          <button class="btn btn-sec" data-salvar-perfil>Não, salvar como perfil novo</button>
+          <button class="btn btn-fant" data-cancelar-atualizacao>Cancelar</button></div></div>`;
+    }
+    return `<div class="perfis-cab"><h2>Perfis salvos</h2><span class="estado">${estado}</span><span class="botoes-perfil">${botoes}</span></div>
+      ${aviso}
       <p class="sub" style="margin-bottom:10px">Clique num perfil para reaproveitar as escolhas de outro documento. Se mudar alguma coisa embaixo, dá para salvar como perfil novo.</p>
       <div class="lista-perfis">
         ${PERFIS.map((p, i) => `<button class="perfil" data-perfil="${i}" aria-pressed="${p === atual}"><b>${p.nome}</b><small>${resumoPerfil(p)}</small><small>Usado em ${p.usos} documento${p.usos > 1 ? 's' : ''}</small></button>`).join('')}
@@ -656,6 +718,14 @@
           <input id="nomePerfil" placeholder="Nome do perfil, ex.: Coordenadores da Barra" autofocus>
           <button class="btn btn-pri" data-confirmar-perfil>Salvar perfil</button>
           <button class="btn btn-fant" data-cancelar-perfil>Cancelar</button></div>` : ''}`;
+  }
+
+  function gruposHTML() {
+    const nomeGrupo = (g, i) => { const p = perfilDe(g); return p ? p.nome : `Grupo ${i + 1}`; };
+    return `<span>Este documento vai para:</span>` + grupos.map((g, i) => `${i ? '<span class="ou">OU</span>' : ''}
+      <span class="grupo ${g === sel ? 'atual' : ''}"><button class="g-nome" data-grupo="${i}">${nomeGrupo(g, i)}<small>${fmt(alcance([g]))}</small></button>
+      ${grupos.length > 1 ? `<button class="g-tira" data-tira-grupo="${i}" aria-label="Tirar ${nomeGrupo(g, i)}">×</button>` : ''}</span>`).join('') +
+      `<button class="mais-grupo" data-mais-grupo>+ outro grupo</button>`;
   }
 
   // ---------- tela 2, opção B: blocos ligados ----------
@@ -762,8 +832,10 @@
 
   // ---------- desenhar a tela 2 ----------
   function desenhar() {
-    const t = soma(ativo('unidades'), ativo('setores'), ativo('cargos'));
+    const t = alcance(grupos);
     document.querySelectorAll('[data-total]').forEach(e => e.textContent = fmt(t));
+    document.querySelectorAll('[data-total-grupo]').forEach(e => e.textContent = fmt(alcance([sel])));
+    document.getElementById('grupos').innerHTML = gruposHTML();
     document.querySelectorAll('[data-dim]').forEach(e => e.innerHTML = fichasHTML(e.dataset.dim, 'conta'));
     document.querySelectorAll('[data-venn]').forEach(e => { const d = e.dataset.venn; e.textContent = sel[d].size ? sel[d].size + ' escolhido' + (sel[d].size > 1 ? 's' : '') : 'todas'; });
     document.querySelectorAll('[data-resultado]').forEach(e => e.innerHTML = resultadoHTML());
@@ -787,15 +859,37 @@
     if (perfil) {
       const p = PERFIS[+perfil.dataset.perfil];
       ['unidades', 'setores', 'cargos'].forEach(d => sel[d] = new Set(p[d]));
+      sel.base = p; salvandoPerfil = confirmandoEdicao = false; desenhar(); return;
+    }
+    if (e.target.closest('[data-salvar-perfil]')) { salvandoPerfil = true; confirmandoEdicao = false; desenhar(); return; }
+    if (e.target.closest('[data-cancelar-perfil]')) { salvandoPerfil = false; desenhar(); return; }
+    if (e.target.closest('[data-atualizar-perfil]')) { confirmandoEdicao = true; salvandoPerfil = false; desenhar(); return; }
+    if (e.target.closest('[data-cancelar-atualizacao]')) { confirmandoEdicao = false; desenhar(); return; }
+    if (e.target.closest('[data-confirmar-atualizacao]')) {
+      ['unidades', 'setores', 'cargos'].forEach(d => sel.base[d] = [...sel[d]]);
+      confirmandoEdicao = false; desenhar(); return;
+    }
+    if (e.target.closest('[data-confirmar-perfil]')) {
+      const campo = document.getElementById('nomePerfil'), nome = campo.value.trim();
+      // Nome repetido é bloqueado, ignorando maiúsculas, acentos e espaços extras
+      const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+      const igual = PERFIS.find(p => norm(p.nome) === norm(nome));
+      if (!nome || igual) {
+        campo.setCustomValidity(igual ? `Já existe o perfil “${igual.nome}”.` : 'Dê um nome ao perfil.');
+        campo.reportValidity(); campo.oninput = () => campo.setCustomValidity(''); return;
+      }
+      const novo = { nome, usos: 1, unidades: [...sel.unidades], setores: [...sel.setores], cargos: [...sel.cargos] };
+      PERFIS.unshift(novo); sel.base = novo;
       salvandoPerfil = false; desenhar(); return;
     }
-    if (e.target.closest('[data-salvar-perfil]')) { salvandoPerfil = true; desenhar(); return; }
-    if (e.target.closest('[data-cancelar-perfil]')) { salvandoPerfil = false; desenhar(); return; }
-    if (e.target.closest('[data-confirmar-perfil]')) {
-      const nome = document.getElementById('nomePerfil').value.trim();
-      if (!nome) { document.getElementById('nomePerfil').focus(); return; }
-      PERFIS.unshift({ nome, usos: 1, unidades: [...sel.unidades], setores: [...sel.setores], cargos: [...sel.cargos] });
-      salvandoPerfil = false; desenhar(); return;
+    const gr = e.target.closest('[data-grupo]');
+    if (gr) { sel = grupos[+gr.dataset.grupo]; salvandoPerfil = confirmandoEdicao = false; desenhar(); return; }
+    const tira = e.target.closest('[data-tira-grupo]');
+    if (tira) { grupos.splice(+tira.dataset.tiraGrupo, 1); if (!grupos.includes(sel)) sel = grupos[0]; desenhar(); return; }
+    if (e.target.closest('[data-mais-grupo]')) {
+      // Grupo novo já vem com um exemplo (o Financeiro inteiro) para o mockup
+      grupos.push(novoGrupo([], ['Financeiro'], [])); sel = grupos.at(-1);
+      salvandoPerfil = confirmandoEdicao = false; desenhar(); return;
     }
     const no = e.target.closest('[data-no]');
     if (no) { noAberto = no.dataset.no; desenhar(); return; }
