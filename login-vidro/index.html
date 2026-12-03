@@ -32,10 +32,11 @@
     box-shadow: 0 20px 60px rgba(0,0,0,.5); transform: scale(var(--escala, 1));
   }
 
-  /* Fundo do instalador: degradê #01375f → #036bb4 e as três folhas do logo no canto */
+  /* Paleta do Portal: azul escuro #005fa3, azul principal #006CB5 e ciano #00A6E4 (o degradê da
+     barra do Portal); todos os azuis da tela saem desses três. Folhas do instalador no canto */
   .tela {
     position: relative; width: 100%; height: 100%; overflow: hidden;
-    background: linear-gradient(to bottom right, #01375f, #036bb4);
+    background: linear-gradient(to bottom right, #005fa3, #006CB5 50%, #00A6E4);
     display: flex; align-items: center; justify-content: center;
   }
   .folhas { position: absolute; right: 0; bottom: 0; height: 100%; aspect-ratio: 0.56 / 1; }
@@ -46,11 +47,12 @@
      porque o degradê apaga antes da borda */
   .luz {
     position: absolute; z-index: 0; pointer-events: none; aspect-ratio: 1; border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(125,200,255,.75), rgba(90,175,250,.30) 55%, transparent);
+    background: radial-gradient(closest-side, rgba(0,166,228,.85), rgba(0,166,228,.32) 55%, transparent);
   }
   .luz-1 { width: 78%; left: -18%; top: 4%; }
+  /* Ciano do Portal clareado com branco, para a segunda luz não ser cópia da primeira */
   .luz-2 { width: 64%; right: -14%; bottom: 2%;
-           background: radial-gradient(closest-side, rgba(170,225,255,.65), rgba(110,190,255,.25) 55%, transparent); }
+           background: radial-gradient(closest-side, rgba(128,210,241,.70), rgba(0,166,228,.25) 55%, transparent); }
 
   .cartao {
     position: relative; z-index: 2; width: 100%;
@@ -63,15 +65,15 @@
                 linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.07) 55%, rgba(255,255,255,.10));
     backdrop-filter: blur(28px) saturate(140%); -webkit-backdrop-filter: blur(28px) saturate(140%);
     /* Espessura: anel escuro fino logo dentro da aresta clara do ::before */
-    box-shadow: 0 24px 60px rgba(0,10,30,.30), inset 0 0 0 3px rgba(0,25,60,.16),
+    box-shadow: 0 24px 60px rgba(0,40,70,.30), inset 0 0 0 3px rgba(0,40,70,.16),
                 inset 0 0 40px rgba(255,255,255,.06);
   }
-  /* B · Vidro escuro: mesmo fosco, com véu azul-marinho no lugar do branco */
+  /* B · Vidro escuro: o véu é o próprio #006CB5 escurecido, sem puxar para outro azul */
   .op-b .cartao {
     background: var(--reflexo),
-                linear-gradient(160deg, rgba(160,190,230,.14), rgba(2,30,62,.22) 55%, rgba(1,18,40,.18));
-    box-shadow: 0 24px 60px rgba(0,8,20,.40), inset 0 0 0 3px rgba(0,10,30,.22),
-                inset 0 0 40px rgba(120,170,230,.06);
+                linear-gradient(160deg, rgba(0,166,228,.14), rgba(0,64,107,.30) 55%, rgba(0,48,80,.26));
+    box-shadow: 0 24px 60px rgba(0,40,70,.40), inset 0 0 0 3px rgba(0,40,70,.22),
+                inset 0 0 40px rgba(0,166,228,.08);
   }
   .op-b .topo { border-bottom-color: rgba(255,255,255,.12); }
   .op-b .rodape { border-top-color: rgba(255,255,255,.10); }
