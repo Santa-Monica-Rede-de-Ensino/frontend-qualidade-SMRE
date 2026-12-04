@@ -145,7 +145,7 @@
   .gaveta { position: sticky; top: 70px; border-top: 4px solid var(--laranja); }
   .gaveta .soltar { min-height: 140px; padding: 18px; }
 
-  .lado-a-lado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; }
+  .lado-a-lado { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; }
 
   /* ===== quem pode ver ===== */
   .doc-topo { display: flex; align-items: center; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
@@ -347,18 +347,6 @@
     <section data-tela="subir" data-op="a">
       <div class="lado-a-lado" style="margin-top:16px">
         <div class="cartao">
-          <h2>Arquivo</h2>
-          <p class="sub">PDF, Word ou Excel, até 20 MB.</p>
-          <div class="soltar" data-soltar>
-            <div>
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-              <strong>Arraste o arquivo para cá</strong>
-              <span>ou <u>clique para escolher</u> no computador</span>
-            </div>
-          </div>
-          <div data-arquivo></div>
-        </div>
-        <div class="cartao">
           <h2>Informações do documento</h2>
           <p class="sub">É assim que o colaborador vai encontrar o documento no Portal.</p>
           <div class="campo"><label>Título</label><input value="Manual do Coordenador Pedagógico 2027"></div>
@@ -374,6 +362,18 @@
             <button class="btn btn-fant">Salvar como rascunho</button>
             <button class="btn btn-pri" data-ir="ver">Próximo: quem pode ver →</button>
           </div>
+        </div>
+        <div class="cartao">
+          <h2>Arquivo</h2>
+          <p class="sub">PDF, Word ou Excel, até 20 MB.</p>
+          <div class="soltar" data-soltar>
+            <div>
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <strong>Arraste o arquivo para cá</strong>
+              <span>ou <u>clique para escolher</u> no computador</span>
+            </div>
+          </div>
+          <div data-arquivo></div>
         </div>
       </div>
       <div class="cartao" style="margin-top:18px">
