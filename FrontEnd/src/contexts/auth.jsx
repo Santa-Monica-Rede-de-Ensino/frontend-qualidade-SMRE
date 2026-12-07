@@ -27,8 +27,6 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     const login = async (cpf, password) => {
-        console.log("login auth :", { cpf, password });
-
         let response;
         try {
             response = await createSession(cpf, password);
@@ -37,8 +35,6 @@ export const AuthProvider = ({ children }) => {
             toast.error("Não foi possível conectar ao servidor. Verifique sua conexão.");
             return;
         }
-
-        console.log("response:", response.data);
 
         const loggedUser = response.data.acesso;
         const token = response.data.token;
