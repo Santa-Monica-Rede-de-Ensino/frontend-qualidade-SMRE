@@ -30,7 +30,6 @@ const UploadCC = () => {
             });
             if (res.statusText === 'OK') {
                 toast.success("Arquivo de dados carregado com sucesso!");
-                //alert('Arquivo de dados carregado com sucesso!');
             } else {
                 toast.error('Erro ao enviar o arquivo!');
 

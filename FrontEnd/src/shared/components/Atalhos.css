@@ -84,7 +84,6 @@
     color: #ffffff;
 }
 
-/* Mobile / Tablet */
 @media (max-width: 991px) {
     .atalhos-grid-wrapper {
         height: auto;

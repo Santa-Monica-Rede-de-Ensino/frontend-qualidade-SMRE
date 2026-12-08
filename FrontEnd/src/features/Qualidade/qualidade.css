@@ -1,4 +1,3 @@
-/* ====== BACKGROUND PREMIUM ====== */
 .Qualidade {
     min-height: 100vh;
     display: flex;
@@ -10,7 +9,6 @@
     flex: 1;
 }
 
-/* ====== CABEÇALHO DA PÁGINA (QUALIDADE) ====== */
 .qualidade-header-bar {
     background: linear-gradient(90deg, #006CB5 0%, #00A6E4 100%);
     color: white;
@@ -27,7 +25,6 @@
     text-shadow: 0 2px 4px rgba(0,0,0,0.15);
 }
 
-/* ====== ABAS (TABS) PREMIUM COM GLASSMORPHISM ====== */
 /* Folga até o rodapé azul, igual à grade de áreas */
 .qualidade-tabs {
     margin-bottom: 40px;
@@ -99,7 +96,6 @@
     to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ====== TÍTULO DA ABA (ÍCONE + TEXTO) ====== */
 .qualidade-tab-label {
     display: flex;
     align-items: center;
@@ -111,7 +107,6 @@
     display: none;
 }
 
-/* ====== ABAS/HEADER: MOBILE ====== */
 @media (max-width: 767px) {
     .qualidade-header-bar {
         font-size: 1.1rem;
@@ -217,7 +212,6 @@
     }
 }
 
-/* ====== ACORDEÃO (DOCUMENTOS) PREMIUM ====== */
 .accordion-item-custom {
     border: 1px solid rgba(0, 108, 181, 0.12) !important;
     border-radius: 18px !important;
@@ -260,7 +254,6 @@
     background-color: #fafcfd;
 }
 
-/* ====== BOTÃO VISUALIZAR DOCUMENTO ====== */
 .btn-visualizar-doc {
     background: linear-gradient(90deg, #F5821F, #ff9e43);
     border: none;
@@ -290,7 +283,6 @@
     margin-top: 12px;
 }
 
-/* ====== TRILHA (BREADCRUMB) ====== */
 .qualidade-breadcrumb {
     display: flex;
     align-items: center;
@@ -325,7 +317,6 @@
     color: #b0bac2;
 }
 
-/* ====== BUSCA DE DOCUMENTOS ====== */
 .qualidade-busca-wrapper {
     position: relative;
     margin: 0 0 18px;
@@ -369,7 +360,6 @@
     font-size: 0.85rem;
 }
 
-/* ====== ALTERNAR MODO DE VISUALIZAÇÃO (SUBÁREAS) ====== */
 .qualidade-modo-toggle {
     display: flex;
     align-items: center;
@@ -402,7 +392,6 @@
     border-color: transparent;
 }
 
-/* ====== SUBÁREAS: MENU LATERAL (OPÇÃO 3) ====== */
 .qualidade-sidebar-wrap {
     display: flex;
     align-items: flex-start;
@@ -469,7 +458,6 @@
     }
 }
 
-/* ====== BARRA DE NAVEGAÇÃO ====== */
 .qualidade-nav-bar {
     display: flex;
     align-items: center;
@@ -512,7 +500,6 @@
     }
 }
 
-/* ====== GRID MENU QUALIDADE (CARDS INICIAIS) ====== */
 .areas-grid {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
@@ -549,7 +536,6 @@
     }
 }
 
-/* Entrada animada dos cards */
 @keyframes cardEntrance {
     from { opacity: 0; transform: translateY(20px) scale(0.97); }
     to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -569,7 +555,6 @@
     align-items: center;
     padding: 30px 18px 18px 18px;
     cursor: pointer;
-    /* Sombra dupla: sombra escura + reflexo colorido */
     box-shadow:
         0 8px 24px rgba(0, 0, 0, 0.12),
         0 2px 6px rgba(0, 0, 0, 0.06);
@@ -582,7 +567,6 @@
 .area-card:hover {
     background: linear-gradient(135deg, #006CB5 0%, #d8d8d883 100%);
     transform: translateY(-8px) scale(1.03);
-    /* Sombra forte colorida no hover */
     box-shadow:
         0 20px 40px rgba(0, 108, 181, 0.35),
         0 8px 16px rgba(0, 108, 181, 0.2);
@@ -624,14 +608,12 @@
     transition: all 0.3s ease;
 }
 
-/* Quando passa o mouse no card, a badge fica branca para contrastar com o fundo azul */
 .area-card:hover .area-card-badge {
     background-color: white !important;
     color: #006CB5 !important;
     box-shadow: 0 8px 20px rgba(0,0,0,0.15);
 }
 
-/* ====== PDF ORGANOGRAMA ====== */
 .qualidade-pdf-wrapper {
     padding: 15px;
     display: flex;

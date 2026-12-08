@@ -15,8 +15,6 @@ import * as yup from "yup";
 
 import Checkbox from "../../shared/components/checkbox";
 
-// import { Row, Form, Button, Container, Tab, Tabs, Table, Col } from "react-bootstrap";
-
 
 
 import Row from "react-bootstrap/Row";
@@ -80,13 +78,10 @@ const NovaPessoa = () => {
     setValue("profissao", "");
     setValue("nat", "");
     setValue("nac", "");
-    // Tabela telefone 
     setValue("telefone", "");
     setValue("tipo_tel", "");
-    // Tabela Email
     setValue("email", "");
     setValue("tipo-email", "");
-    //Table Endereco
     setValue("endereco", "");
     setValue("numero", "");
     setValue("complmento", "");
@@ -115,7 +110,6 @@ const NovaPessoa = () => {
 
 
         if (!erro) {
-            //  alert("sem erro");
             const dados_pessoa = {
                 "nome": form.nome.value,
                 "rg": form.rg.value,
@@ -194,8 +188,6 @@ const NovaPessoa = () => {
 
                 alert("ERRO ENDERECO!");
             };
-
-            //navigate("/listaPessoa");
         }
         else {
 
@@ -211,8 +203,6 @@ const NovaPessoa = () => {
                 "nat": form.nat.value,
                 "nac": form.nac.value
             };
-
-            //console.log("json pessoa =", JSON.parse(dados_pessoa))
 
             alert('com erro');
         }
@@ -502,7 +492,6 @@ const NovaPessoa = () => {
                             variant="outline-success"
                             type="submit"
                             id="alterButton2"
-                        // onClick={handleSubmit(handleSubmit2)}
                         >
                             {" "}
                             <i className="fa-solid fa-check"></i> Confirmar{" "}
@@ -513,7 +502,6 @@ const NovaPessoa = () => {
                             variant="outline-danger"
                             type="submit"
                             id="voltar"
-                        // onClick={handleSubmit(onVoltar)}
                         >
                             {" "}
                             <i className="fa-regular fa-hand-point-left"></i> Voltar

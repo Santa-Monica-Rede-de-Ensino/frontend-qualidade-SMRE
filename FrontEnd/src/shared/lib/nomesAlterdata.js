@@ -53,7 +53,6 @@ export function formatarNome(nome) {
     const limpo = nome.trim().replace(/\s+/g, " ");
     if (ACENTOS[limpo.toUpperCase()]) return ACENTOS[limpo.toUpperCase()];
 
-    // Separadores (espaço, barra, parênteses) ficam como estão.
     let primeira = true;
     return limpo
         .split(/(\s+|[/()])/)

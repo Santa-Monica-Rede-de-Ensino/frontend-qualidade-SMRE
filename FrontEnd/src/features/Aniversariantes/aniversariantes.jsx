@@ -35,7 +35,8 @@ const tituloCaso = (txt) =>
         .map((palavra, i) => (i > 0 && PALAVRAS_MINUSCULAS.has(palavra) ? palavra : palavra.charAt(0).toUpperCase() + palavra.slice(1)))
         .join(' ');
 
-// As datas chegam como meia-noite de Brasília em UTC (T03:00:00.000Z); ler em UTC evita trocar o dia.
+// As datas chegam como meia-noite de Brasília em UTC (T03:00:00.000Z);
+// ler em UTC evita trocar o dia.
 const diaEMes = (iso) => {
     const data = new Date(iso);
     return { dia: data.getUTCDate(), mes: data.getUTCMonth() + 1 };
@@ -222,7 +223,8 @@ function Aniversariantes() {
     const [dados, setDados] = useState(null);
     const [erro, setErro] = useState(false);
     const [busca, setBusca] = useState('');
-    // null até o primeiro carregamento, para distinguir "ainda não carregou" de "nenhuma unidade marcada".
+    // null até o primeiro carregamento, para distinguir "ainda não carregou"
+    // de "nenhuma unidade marcada".
     const [unidadesSelecionadas, setUnidadesSelecionadas] = useState(null);
     const unidadesAnterioresRef = useRef([]);
     const controleRef = useRef(null);
@@ -263,7 +265,7 @@ function Aniversariantes() {
                     .map((p, i) => {
                         const { dia, mes: mesNasc } = diaEMes(p.dtnascimento);
                         const nomeEmpresa = String(p.nomeempresa ?? '').trim();
-                        // O n8n passou a enviar o nome curto (nmcurto); nmfuncionario fica só como reserva.
+                        // O n8n envia o nome curto (nmcurto); nmfuncionario é só a reserva.
                         const nomeExibido = String(p.nmcurto ?? '').trim() || String(p.nmfuncionario ?? '').trim();
                         return {
                             chave: `${p.empresa}-${nomeExibido}-${i}`,

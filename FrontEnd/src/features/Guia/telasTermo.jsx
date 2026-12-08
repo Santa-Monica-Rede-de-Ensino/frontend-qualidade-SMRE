@@ -1,4 +1,5 @@
-// Telas simuladas do formulário do termo (Hello Ethics); dados do Leozinho, token e registro são fictícios.
+// Telas simuladas do formulário do termo (Hello Ethics).
+// Dados do Leozinho, token e registro são fictícios.
 import React from 'react';
 import LogoColorida from '../../img/logomarca.png';
 import QrCodeTermo from '../../img/Portal_Func/qrcode-termo.png';

@@ -1,4 +1,3 @@
-/* ====== BACKGROUND ====== */
 .Aniversariantes {
     min-height: 100vh;
     display: flex;
@@ -11,7 +10,6 @@
     padding-bottom: 32px;
 }
 
-/* ====== NAV BAR ====== */
 .aniversariantes-nav-bar {
     display: flex;
     align-items: center;
@@ -48,7 +46,6 @@
     margin-left: 8px;
 }
 
-/* ====== FILTROS (BUSCA + MÊS) ====== */
 .aniversariantes-filtros {
     display: flex;
     align-items: center;
@@ -89,7 +86,6 @@
     background: white;
 }
 
-/* Controles de filtro (botão de unidades e mês) com a mesma aparência */
 .aniversariantes-controle {
     height: 46px;
     min-width: 180px;
@@ -134,7 +130,6 @@
     opacity: 0.75;
 }
 
-/* ====== DROPDOWN DE UNIDADES (CAIXAS DE MARCAR) ====== */
 .aniversariantes-unidades-toggle {
     min-width: 260px;
     max-width: 320px;
@@ -160,7 +155,8 @@
     box-shadow: 0 14px 40px rgba(0, 45, 90, 0.18), 0 0 0 1px rgba(0, 108, 181, 0.08);
 }
 
-/* Anula a animação global de .dropdown-menu.show (menu.css), que sobrescreve o posicionamento do Popper */
+/* Anula a animação global de .dropdown-menu.show (menu.css), que sobrescreve
+   o posicionamento do Popper. */
 .aniversariantes-unidades-menu.show {
     animation: none !important;
     margin-top: 6px !important;
@@ -292,7 +288,6 @@
     color: #006CB5;
 }
 
-/* ====== DROPDOWN DE MESES ====== */
 .aniversariantes-meses-toggle {
     min-width: 180px;
     display: flex;
@@ -353,7 +348,6 @@
     transform: translateY(-50%);
 }
 
-/* ====== ESTADOS ====== */
 .aniversariantes-estado {
     text-align: center;
     padding: 50px 20px;
@@ -372,7 +366,6 @@
     cursor: pointer;
 }
 
-/* ====== PAINEL (mesma linguagem da tela de Ramais) ====== */
 .aniversariantes-painel > .table-responsive {
     background: white;
     border-radius: 16px;
@@ -380,7 +373,6 @@
     overflow: hidden;
 }
 
-/* ====== TABELA ====== */
 .aniversariantes-tabela {
     width: 100%;
     table-layout: fixed;
@@ -432,7 +424,6 @@
     display: none;
 }
 
-/* Destaque de quem faz aniversário hoje */
 .aniversariantes-tabela tbody tr.aniversariantes-hoje > td {
     background-color: rgba(245, 130, 31, 0.14);
     --bs-table-accent-bg: transparent;
@@ -443,7 +434,6 @@
     margin-left: 8px;
 }
 
-/* ====== MOBILE ====== */
 @media (max-width: 767px) {
     .aniversariantes-nav-titulo {
         font-size: 1.05rem;

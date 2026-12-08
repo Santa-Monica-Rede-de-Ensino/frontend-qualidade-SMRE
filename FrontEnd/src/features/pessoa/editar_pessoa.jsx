@@ -17,8 +17,6 @@ import * as yup from "yup";
 
 import Checkbox from "../../shared/components/checkbox";
 
-// import { Row, Form, Button, Container, Tab, Tabs, Table, Col } from "react-bootstrap";
-
 import Row from "react-bootstrap/Row";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
@@ -256,7 +254,6 @@ const EditarPessoa = () => {
 
 
     const handleSubmit2 = async (event) => {
-        //event.preventDefault();
         const form = event.currentTarget;
         let erro = false;
         if (form.checkValidity() === false) {

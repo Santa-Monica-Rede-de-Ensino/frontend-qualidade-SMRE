@@ -20,8 +20,6 @@ import "./pagina_usuario.css"
 import Menu from "./menu";
 import Footer from "../../shared/components/footer";
 
-// import { Row, Form, Button, Container, Tab, Tabs, Table, Col } from "react-bootstrap";
-
 import Row from "react-bootstrap/Row";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
@@ -200,7 +198,6 @@ const PaginaUsuario = () => {
     };
 
     async function gravarPerfil(dados) {
-        // perfisusuario.map(atualiza_perfil);
         let date = performance.now();
         for (let index = 0; index < perfisusuario.length; index++) {
             date = performance.now();

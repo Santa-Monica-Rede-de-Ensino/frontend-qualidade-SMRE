@@ -13,7 +13,6 @@
     outline: none;
 }
 
-/* Breathing ring */
 .chat-fab-ring {
     position: absolute;
     inset: -6px;
@@ -29,7 +28,6 @@
     50%       { transform: scale(1.1); opacity: 0.15; }
 }
 
-/* Main sphere */
 .chat-fab-inner {
     position: absolute;
     inset: 0;

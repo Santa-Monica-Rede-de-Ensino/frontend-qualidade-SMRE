@@ -15,8 +15,6 @@ import { set, useForm } from "react-hook-form";
 
 import Checkbox from "../../shared/components/checkbox";
 
-// import { Row, Form, Button, Container, Tab, Tabs, Table, Col } from "react-bootstrap";
-
 import Row from "react-bootstrap/Row";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";

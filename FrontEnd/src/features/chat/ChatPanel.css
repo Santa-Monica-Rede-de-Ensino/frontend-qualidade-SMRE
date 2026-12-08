@@ -30,7 +30,6 @@
     pointer-events: all;
 }
 
-/* Header */
 .chat-panel-header {
     background: linear-gradient(110deg, #005fa3 0%, #006CB5 50%, #00A6E4 100%);
     padding: 14px 16px;
@@ -109,7 +108,6 @@
     background: rgba(255, 255, 255, 0.25);
 }
 
-/* Messages */
 .chat-panel-messages {
     flex: 1;
     overflow-y: auto;
@@ -162,7 +160,6 @@
     text-underline-offset: 2px;
 }
 
-/* Category chips */
 .chat-categories {
     display: flex;
     flex-direction: column;
@@ -206,7 +203,6 @@
     flex-shrink: 0;
 }
 
-/* Input bar */
 .chat-panel-input-bar {
     display: flex;
     align-items: center;
@@ -267,7 +263,6 @@
     opacity: 0.9;
 }
 
-/* Mobile */
 @media (max-width: 480px) {
     .chat-panel {
         right: 12px;

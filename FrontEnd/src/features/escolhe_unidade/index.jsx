@@ -53,7 +53,6 @@ const EscolheUnidade = () => {
             ).value;
             localStorage.removeItem("unidade");
             localStorage.setItem("unidade", unidade);
-            // navegar para pagina do aluno.
             navigate("/");
         }
         catch

@@ -1,14 +1,7 @@
-/* 
-body {
-  padding-top: 5%;
-  padding-bottom: 5%;
-}
-*/
 .id {
     font-size: 0px;
     height: 0px;
     width: auto;
-    /* visibility: hidden; */
 }
 
 .card {
@@ -43,7 +36,6 @@ body {
     width: 100%;
     max-width: 100%;
     filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.3));
-    /* text-align: left; */
 
 }
 

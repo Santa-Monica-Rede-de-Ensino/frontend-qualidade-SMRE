@@ -25,7 +25,7 @@ const AREA_CEL = layoutHomeCel().area;
 const CONTRACHEQUE_CEL = centroAtalhoCel('CONTRACHEQUE');
 const ANIVERSARIANTES_CEL = centroAtalhoCel('ANIVERSARIANTES');
 
-// Posições calculadas a partir dos atalhos reais do ambiente (beta mostra mais atalhos que produção).
+// Posições calculadas dos atalhos reais do ambiente (beta mostra mais que produção).
 const AREA_ATALHOS = layoutHome().area;
 const CONTRACHEQUE = centroAtalho('CONTRACHEQUE');
 const ANIVERSARIANTES = centroAtalho('ANIVERSARIANTES');

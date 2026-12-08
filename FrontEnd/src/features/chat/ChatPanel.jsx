@@ -47,7 +47,6 @@ const ChatPanel = ({ onClose }) => {
 
     return (
         <div className={`chat-panel ${visible ? 'chat-panel--open' : ''}`}>
-            {/* Header */}
             <div className="chat-panel-header">
                 <div className="chat-panel-header-avatar">
                     <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" width="20" height="20">
@@ -71,7 +70,6 @@ const ChatPanel = ({ onClose }) => {
                 </button>
             </div>
 
-            {/* Messages */}
             <div className="chat-panel-messages">
                 <div className="chat-bubble chat-bubble--bot">
                     <div className="chat-bubble-content">
@@ -98,7 +96,6 @@ const ChatPanel = ({ onClose }) => {
                 </div>
             </div>
 
-            {/* Input */}
             <div className="chat-panel-input-bar">
                 <input
                     ref={inputRef}

@@ -26,7 +26,8 @@ function Cursor() {
     );
 }
 
-// Cena animada só com CSS: a setinha vai de (x0, y0) até (x1, y1), em % da cena, e clica no meio do ciclo.
+// Cena animada só com CSS: a setinha vai de (x0, y0) a (x1, y1), em % da cena,
+// e clica no meio do ciclo.
 function MiniVideo({ x0, y0, x1, y1, semClique, cel, children }) {
     const [pausado, setPausado] = useState(false);
 

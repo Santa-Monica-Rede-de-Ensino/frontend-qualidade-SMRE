@@ -1,4 +1,4 @@
-/* Telas do celular: 1em = 5% da largura e 2,8125% da altura da cena */
+/* Telas do celular: 1em = 5% da largura e 2,8125% da altura da cena. */
 .GuiaPortal .cena.cel .mn-btn {
     position: absolute; display: grid; place-items: center; background: var(--branco); color: var(--azul);
     border-radius: .35em; box-shadow: 0 .1em .4em rgba(0, 40, 80, .14); font-style: normal;

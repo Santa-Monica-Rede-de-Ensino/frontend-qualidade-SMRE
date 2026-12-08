@@ -35,7 +35,6 @@ function Menu({ foto, nome }) {
             <Navbar expand="lg" variant="dark" className="custom-navbar">
                 <Container fluid className="navbar-container">
 
-                    {/* Lado Esquerdo: Logo e Título conforme imagem de marketing */}
                     <Navbar.Brand as={Link} to="/" className="brand-section">
                         <img src={LogoNegativa} alt="Santa Mônica" className="logo-sm" />
                         <div className="vertical-divider"></div>
@@ -65,7 +64,6 @@ function Menu({ foto, nome }) {
                                 align="end"
                                 className="custom-dropdown"
                             >
-                                {/* Botões do Menu */}
                                 {botoes.map(({ id, nome, Icon, link, externo }) => (
                                     <NavDropdown.Item
                                         key={id}
@@ -77,28 +75,6 @@ function Menu({ foto, nome }) {
                                         {nome}
                                     </NavDropdown.Item>
                                 ))}
-
-                                {/* <NavDropdown.Divider />
-                                <NavDropdown.Item href="/qualidade">
-                                    <i className="fa-regular fa-star me-2"></i> Portal da Qualidade
-                                </NavDropdown.Item> */}
-
-                                {/* Links restritos ao perfil de gestão */}
-                                {/* {isGestao && (
-                                    <>
-                                        <NavDropdown.Divider />
-                                        <NavDropdown.Header className="dropdown-header-custom">Gestão</NavDropdown.Header>
-                                        <NavDropdown.Item href="/uploadCC">Atualizar Funcionários</NavDropdown.Item>
-                                        <NavDropdown.Item href="/uploadGPT">Importar Comprovantes</NavDropdown.Item>
-                                        <NavDropdown.Item href="/uploadGPTFotos">Importar Fotos</NavDropdown.Item>
-                                        <NavDropdown.Item href="/contaDocs">Verificar Importações</NavDropdown.Item>
-                                    </>
-                                )} */}
-
-                                {/* <NavDropdown.Divider />
-                                <NavDropdown.Item href="/login" className="text-danger">
-                                    <i className="fa-solid fa-right-from-bracket me-2"></i> Sair
-                                </NavDropdown.Item> */}
                             </NavDropdown>
 
                         </Nav>

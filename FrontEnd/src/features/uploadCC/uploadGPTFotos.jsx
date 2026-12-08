@@ -29,10 +29,6 @@ const UploadGPTFotos = () => {
 
 
 
-        // Axios.post("https://httpbin.org/anything", formData)
-        //     .then(res => console.log(res))
-        //     .catch(err => console.log(err));
-
         try {
             const response = await fetch(`${process.env.REACT_APP_BACKEND}/upload_GPTFotos`, {
                 method: 'POST',
@@ -40,7 +36,6 @@ const UploadGPTFotos = () => {
             });
             if (response.ok) {
                 toast.success("Fotos enviadas com sucesso!");
-                // alert('Comprovantes enviados com sucesso!');
             } else {
                 toast.error('Erro ao enviar o arquivo');
 

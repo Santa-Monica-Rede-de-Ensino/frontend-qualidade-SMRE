@@ -23,7 +23,6 @@ const EnviaReset = () => {
     enviar_reset(cpf);
 
     toast.success("Senha enviada para seu email cadastrado");
-    // alert("Senha enviada para seu email cadastrado");
 
     navigate("/login");
 

@@ -15,8 +15,6 @@ import * as yup from "yup";
 
 import Checkbox from "../../shared/components/checkbox";
 
-// import { Row, Form, Button, Container, Tab, Tabs, Table, Col } from "react-bootstrap";
-
 import Row from "react-bootstrap/Row";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
@@ -44,14 +42,10 @@ const ResetSenha = () => {
 
             const resultado = await validaToken(ntoken);
             return resultado;
-            //  return emailValido;
 
         }
         catch (error) {
             if (error.code === 'ERR_BAD_RESPONSE') {
-                // toast.error('Seu token de acesso expirou!!!')
-                // toast.warning('Informe novamente seu email para validar....')
-                //console.log("oi")
             }
             return error.message
 

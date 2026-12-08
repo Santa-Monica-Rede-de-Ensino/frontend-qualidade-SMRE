@@ -1,4 +1,4 @@
-/* ====== Termo de Compromisso no celular (cena 9:16, 1em = 5% da largura) ====== */
+/* Termo de Compromisso no celular (cena 9:16, 1em = 5% da largura). */
 .GuiaPortal .cena.cel [class*="mt-"] { box-sizing: border-box; }
 .GuiaPortal .cena.cel .mt-tela { position: absolute; inset: 0; background: #ffffff; }
 .GuiaPortal .cena.cel .mt-topo { position: absolute; left: 0; right: 0; top: 0; height: 7%; padding: 0 4%; background: #0066b3; color: #ffffff; display: grid; place-items: center; text-align: center; font-size: .62em; line-height: 1.25; font-weight: 700; }

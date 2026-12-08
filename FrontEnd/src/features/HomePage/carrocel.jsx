@@ -2,7 +2,6 @@ import React from 'react';
 import { Carousel, Row, Col, Container, Card } from 'react-bootstrap';
 import './carrocel.css';
 
-// Importação das artes e ícones conforme diretórios do projeto
 import imagemCarrocel1 from '../../img/Portal_Func/Ouvidoria.jpeg';
 import imagemCarrocel2 from '../../img/Portal_Func/imagem01.jpeg';
 import imagemCarrocel3 from '../../img/img3.jpg';
@@ -14,7 +13,6 @@ import AniversariantePDF from '../../img/Portal_Func/Aniversariantes do mês - J
 
 const Carrocel = () => {
 
-  // Configuração das setas personalizadas para reuso
   const setasCustom = {
     prevIcon: <img src={SetaEsq} className="custom-nav-icon" alt="Anterior" />,
     nextIcon: <img src={SetaDir} className="custom-nav-icon" alt="Próximo" />
@@ -23,7 +21,6 @@ const Carrocel = () => {
   return (
     <Container fluid className="mt-4 px-4">
       <Row>
-        {/* Carrossel Principal (8 Colunas) */}
         <Col lg={4} md={12} className="mb-4">
           <div className="Card_aniversariante">
             <Card className="card-aniversariante">
@@ -51,8 +48,6 @@ const Carrocel = () => {
             </Carousel>
           </div>
         </Col>
-
-        {/* Card Aniversariante (4 Colunas) */}
 
       </Row>
     </Container>

@@ -10,7 +10,6 @@
     padding-bottom: 40px;
 }
 
-/* ====== BARRA VOLTAR / INÍCIO ====== */
 .em-construcao-nav-bar {
     display: flex;
     align-items: center;
@@ -39,7 +38,6 @@
     transform: translateY(-2px);
 }
 
-/* ====== FAIXA COM O NOME DA PÁGINA ====== */
 .em-construcao-faixa {
     background: linear-gradient(90deg, #006CB5 0%, #00A6E4 100%);
     color: #ffffff;
@@ -62,7 +60,6 @@
     font-family: var(--font-main);
 }
 
-/* ====== CAIXA COM A FITA ====== */
 .em-construcao-caixa {
     margin-top: 32px;
     background: rgba(255, 255, 255, 0.95);
@@ -145,7 +142,6 @@
     color: #006CB5;
 }
 
-/* ====== BOTÕES ====== */
 .em-construcao-botoes {
     display: flex;
     flex-wrap: wrap;

@@ -31,10 +31,6 @@ const UploadGPT = () => {
 
 
 
-        // Axios.post("https://httpbin.org/anything", formData)
-        //     .then(res => console.log(res))
-        //     .catch(err => console.log(err));
-
         try {
             const response = await fetch(`${process.env.REACT_APP_BACKEND}/upload_GPT`, {
                 method: 'POST',

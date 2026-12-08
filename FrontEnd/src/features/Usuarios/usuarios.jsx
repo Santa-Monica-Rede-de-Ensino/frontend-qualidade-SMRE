@@ -68,9 +68,7 @@ const ListaUsuarios = () => {
                 "input[name = flexcheckboxDefault]:checked"
             ).value;
 
-            // navegar para pagina do usuário
             navigate(`/paginausuario/${cpf}`);
-            //alert("navegar para pagina do usuário");
         }
         catch
         {

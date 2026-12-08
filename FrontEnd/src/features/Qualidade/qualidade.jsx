@@ -16,7 +16,8 @@ function CorpoDocumento({ doc }) {
             {doc.corpo}
             {doc.fluxo && (
                 <>
-                    {/* Abre em nova aba, como o PDF do documento, para não tirar a pessoa da área aberta */}
+                    {/* Abre em nova aba, como o PDF do documento,
+                        para não tirar a pessoa da área aberta. */}
                     <Button
                         as="a"
                         href={doc.fluxo}
@@ -48,8 +49,8 @@ export const areas = [
     { id: 'unidades', nome: 'UNIDADES', tipo: 'PROCESSOS DE NEGÓCIO', color: '#4ea8de' },
 ];
 
-// Organograma da área: salve o SVG em public/organograma/ e preencha `organogramaSvg` no areaDetails da área.
-// Aceita um nome de arquivo (usa o título da área) ou uma lista de { titulo, svg } para vários organogramas.
+// Organograma: salve o SVG em public/organograma/ e preencha `organogramaSvg` no areaDetails.
+// Aceita um nome de arquivo (usa o título da área) ou uma lista de { titulo, svg }.
 function OrganogramaImagemSecao({ titulo, svg }) {
     const [ampliado, setAmpliado] = useState(false);
     const src = `${process.env.PUBLIC_URL}/organograma/${svg}`;

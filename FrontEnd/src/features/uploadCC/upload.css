@@ -15,7 +15,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 8vh; /* opcional: define a altura da div pai para ocupar toda a altura da tela */
+    height: 8vh;
     width: 50%;
 
   }
