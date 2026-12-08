@@ -36,12 +36,10 @@ const ListaDocs = () => {
 
     const navigate = useNavigate();
 
-    console.log(Mes, Ano, Tipo, Nome);
 
     useEffect(() => {
         (async () => {
             const resultado1 = await listaDocs(Mes, Ano, Tipo, Nome);
-            console.log("res", resultado1)
             setKCTs(resultado1);
         })();
     }, []);
@@ -51,11 +49,9 @@ const ListaDocs = () => {
         try {
             const resultado = await envia_CC(id);
             toast.success("Comprovante enviado.");
-            console.log("Resultado:", resultado);
 
         } catch (error) {
             toast.error("Erro ao enviar E-mail.");
-            console.log(error);
         }
 
     };
@@ -71,7 +67,6 @@ const ListaDocs = () => {
         );
     };
 
-    console.log("kcts", kcts)
 
     if (kcts !== undefined) {
         return (

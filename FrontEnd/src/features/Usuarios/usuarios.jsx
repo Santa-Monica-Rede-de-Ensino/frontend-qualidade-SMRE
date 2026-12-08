@@ -32,10 +32,8 @@ const ListaUsuarios = () => {
         (async () => {
             const resultado = await lista_usuario(unidade);
             setUsuarios(resultado);
-            console.log("resultado", resultado);
             const resultado2 = await permite_acesso("ListaUsuarios", unidade);
             setAcesso(resultado2);
-            console.log("resultado", resultado);
             setLoading(false);
         })();
     }, []);
@@ -69,7 +67,6 @@ const ListaUsuarios = () => {
             cpf = document.querySelector(
                 "input[name = flexcheckboxDefault]:checked"
             ).value;
-            console.log("cpf=", cpf);
 
             // navegar para pagina do usuário
             navigate(`/paginausuario/${cpf}`);
@@ -77,7 +74,6 @@ const ListaUsuarios = () => {
         }
         catch
         {
-            console.log("erro");
             toast.error("Selecione o usuário");
             alert("Selecione o usuário");
         }

@@ -121,12 +121,7 @@ const EditaFuncionario = () => {
 
     };
 
-    console.log("Pessoa", pessoa);
-    console.log("Telefone", telefone);
-    console.log("Email", email);
-    console.log("Endereco", endereco);
 
-    console.log("matriculas L", matriculas.length);
 
     const handleSubmit2 = async (event) => {
         //event.preventDefault();
@@ -148,9 +143,7 @@ const EditaFuncionario = () => {
 
             try {
                 const resultado = await salva_funcionario(pessoa_id, dados_pessoa);
-                console.log('atualiza resultado: ', resultado)
             } catch (error) {
-                console.log("error=", error);
                 alert("ERRO!");
             };
         };
@@ -167,7 +160,6 @@ const EditaFuncionario = () => {
 
         try {
             const kct = await adiciona_matricula(dados_matriculas);
-            console.log("kct", kct);
         } catch (error) {
 
             alert("ERRO MATRICULA!");

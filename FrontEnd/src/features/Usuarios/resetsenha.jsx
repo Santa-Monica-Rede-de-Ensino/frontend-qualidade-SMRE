@@ -58,7 +58,6 @@ const ResetSenha = () => {
         }
     }
 
-    console.log("token==", token);
 
     useEffect(() => {
         (async () => {
@@ -67,7 +66,6 @@ const ResetSenha = () => {
         })();
     }, []);
 
-    console.log("Resultado:", valido);
 
     const {
         register,
@@ -106,7 +104,6 @@ const ResetSenha = () => {
                 try {
                     await gravar_chave(token, dados.senha.trim());
                 } catch (error) {
-                    console.log("error=", error);
                     alert("ERRO!");
                 }
                 toast.update(id, { render: "Alterado com sucesso!", type: "success", isLoading: false, autoClose: 3000 });
@@ -115,7 +112,6 @@ const ResetSenha = () => {
 
 
             } catch (error) {
-                console.log("error=", error.message);
             }
         }
     };

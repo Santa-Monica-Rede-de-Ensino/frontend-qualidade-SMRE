@@ -127,7 +127,6 @@ const NovaPessoa = () => {
                 "nat": form.nat.value,
                 "nac": form.nac.value
             };
-            console.log('pessoa=', dados_pessoa);
 
             let email_pessoa = form.email.value;
             let telefone_pessoa = form.telefone.value;
@@ -144,7 +143,6 @@ const NovaPessoa = () => {
                 const resultado = await grava_Pessoa(dados_pessoa);
                 id_pessoa = resultado.data;
             } catch (error) {
-                console.log("error=", error);
                 alert("ERRO!");
             };
 
@@ -174,12 +172,10 @@ const NovaPessoa = () => {
                 "tipo": 1,
             }
 
-            console.log('dados_email', dados_email);
 
 
             try {
                 const kct = await grava_email(dados_email);
-                console.log("kct", kct);
             } catch (error) {
 
                 alert("ERRO EMAIL!");
@@ -187,7 +183,6 @@ const NovaPessoa = () => {
 
             try {
                 const kct = await grava_telefone(dados_telefone);
-                console.log("kct", kct);
             } catch (error) {
 
                 alert("ERRO TELEFONE!");
@@ -195,7 +190,6 @@ const NovaPessoa = () => {
 
             try {
                 const kct = await grava_endereco(dados_endereco);
-                console.log("kct", kct);
             } catch (error) {
 
                 alert("ERRO ENDERECO!");
@@ -217,7 +211,6 @@ const NovaPessoa = () => {
                 "nat": form.nat.value,
                 "nac": form.nac.value
             };
-            console.log('pessoa', dados_pessoa);
 
             //console.log("json pessoa =", JSON.parse(dados_pessoa))
 

@@ -89,7 +89,6 @@ const NovoUsuario = () => {
                 try {
                     await grava_usuario(parametro);
                 } catch (error) {
-                    console.log("error=", error);
                     alert("ERRO!");
                 }
                 toast.update(id, { render: "Alterado com sucesso!", type: "success", isLoading: false, autoClose: 3000 });
@@ -97,14 +96,12 @@ const NovoUsuario = () => {
                 try {
                     await enviar_reset(dados.email.trim());
                 } catch (error) {
-                    console.log("error=", error);
                     alert("ERRO!");
                 }
                 toast.update(id, { render: "Enviado com sucesso!", type: "success", isLoading: false, autoClose: 3000 });
 
 
             } catch (error) {
-                console.log("error=", error.message);
             }
         }
     };

@@ -104,11 +104,8 @@ const PaginaUsuario = () => {
 
 
 
-    console.log("Funcionario:", dadosfun);
 
-    console.log("Perfil do usuario:", perfisusuario);
 
-    console.log("unidade selecionada:", unidadeF);
 
     const handleLogout = () => {
         logout();
@@ -149,7 +146,6 @@ const PaginaUsuario = () => {
                 try {
                     await grava_usuario(parametro);
                 } catch (error) {
-                    console.log("error=", error);
                     alert("ERRO!");
                 }
                 toast.update(id, { render: "Alterado com sucesso!", type: "success", isLoading: false, autoClose: 3000 });
@@ -157,7 +153,6 @@ const PaginaUsuario = () => {
                 navigate(0);
 
             } catch (error) {
-                console.log("error=", error.message);
             }
         }
     };
@@ -174,7 +169,6 @@ const PaginaUsuario = () => {
 
     function createChecklist2(lista, index) {
 
-        console.log("entrei no mapa", lista);
         return (
             <div className="form-check">
                 <Checkbox label={lista.nome_perfil} checked={lista.marcado} />
@@ -206,12 +200,10 @@ const PaginaUsuario = () => {
     };
 
     async function gravarPerfil(dados) {
-        console.log("oi", perfisusuario.length);
         // perfisusuario.map(atualiza_perfil);
         let date = performance.now();
         for (let index = 0; index < perfisusuario.length; index++) {
             date = performance.now();
-            console.log("i", date)
             await atualiza_perfil(perfisusuario[index]);
 
         }
@@ -224,11 +216,9 @@ const PaginaUsuario = () => {
         let uUni = unidadeF;
         let uStatus = lista.marcado;
 
-        console.log("chamando a função: alualizaperfil=", uCPF, uPerfil, uUni, uStatus);
         try {
             await atualiza_perfil_usuario(uCPF, uPerfil, uUni, uStatus);
         } catch (error) {
-            console.log("error=", error.message);
         }
     };
 

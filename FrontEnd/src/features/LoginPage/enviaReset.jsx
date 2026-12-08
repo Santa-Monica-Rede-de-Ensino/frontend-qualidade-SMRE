@@ -20,7 +20,6 @@ const EnviaReset = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("submit", { cpf });
     enviar_reset(cpf);
 
     toast.success("Senha enviada para seu email cadastrado");

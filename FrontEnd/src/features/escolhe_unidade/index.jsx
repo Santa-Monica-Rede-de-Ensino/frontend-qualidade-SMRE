@@ -22,7 +22,6 @@ const EscolheUnidade = () => {
         (async () => {
             const resultado = await lista_unidadeCPF(logado[0].cpf);
             setUnidades(resultado);
-            console.log("resultado", resultado);
             setLoading(false);
         })();
     }, []);
@@ -59,7 +58,6 @@ const EscolheUnidade = () => {
         }
         catch
         {
-            console.log("erro");
             toast.error("Selecione a Unidade");
         }
     };

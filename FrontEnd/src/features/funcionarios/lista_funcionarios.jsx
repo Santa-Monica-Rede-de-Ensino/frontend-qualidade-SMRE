@@ -72,7 +72,6 @@ const ListaPessoa = () => {
         return <div> ACESSO NEGADO !!</div>;
     }
 
-    console.log("funcionarios: ", funcionarios);
 
     function createitem(item) {
         return (

@@ -26,12 +26,10 @@ export const createSession = async (cpf, chave) => {
 };
 
 export const permite_acesso = async (Npagina, Nunidade) => {
-  console.log("npagina", Npagina);
   const resultado = await api.post("/permite_acesso", {
     pagina: Npagina,
     unidade: Nunidade,
   });
-  console.log("resultado1", resultado.data);
   if (resultado.data === true) return true;
   else return false;
 };
@@ -42,7 +40,6 @@ export const envia_CC = async (n_id) => {
 };
 
 export const lista_proventos = async (n_cpf) => {
-  console.log("recebi_cpf:", n_cpf);
   const resultado = await api.post("/lista_proventos", { cpf: n_cpf });
   return resultado.data;
 };
@@ -124,7 +121,6 @@ export const contaDocs = async () => {
 };
 
 export const listaDocs = async (Nmes, Nano, Ntipo, Nnome) => {
-  console.log("X", Nmes, Nano, Ntipo, Nnome);
   const resultado = await api.post("/proventos_usuarios", {
     mes_ref: Nmes,
     ano_ref: Nano,
@@ -389,7 +385,6 @@ export const consultaAgenda = async (n_dia, n_unidade) => {
 };
 
 export const gravaAgenda = async (n_dia, n_unidade, n_matricula) => {
-  console.log("apiM", n_matricula);
 
   const resultado = await api.post("/AtualizaAgenda", {
     dia: n_dia,

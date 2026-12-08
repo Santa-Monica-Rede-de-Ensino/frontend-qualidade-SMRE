@@ -151,15 +151,8 @@ const PaginaPessoa = () => {
 
     };
 
-    console.log("Pessoa", pessoa);
-    console.log("Telefone", telefone);
-    console.log("Email", email);
-    console.log("Endereco", endereco);
 
 
-    console.log("Telefone L", telefone.length);
-    console.log("Email L", email.length);
-    console.log("Endereco L", endereco.length);
 
     if ((telefone.length > 0) && (email.length > 0) && (endereco.length > 0))
         return (

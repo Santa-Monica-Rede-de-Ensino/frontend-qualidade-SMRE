@@ -22,7 +22,6 @@ const Adm = () => {
     (async () => {
       const resultado = await permite_acesso("Adm", unidade);
       setAcesso(resultado);
-      console.log("resultado", resultado);
       setLoading(false);
     })();
   }, []);
