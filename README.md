@@ -29,8 +29,12 @@ Abra http://localhost:3000/frontend-qualidade-SMRE/. O caminho vem do `homepage`
 FrontEnd/
   public/            arquivos servidos como estão (PDFs da Qualidade, organograma)
   src/
-    features/<tela>/ tudo de uma tela: Guia, HomePage, Qualidade, Ramais, chat...
+    features/<tela>/ tudo de uma tela: guia, inicio, qualidade, ramais, chat...
     shared/
+      api/           cliente HTTP do backend
+      assets/        imagens
+      auth/          sessão e login
+      config/        ajustes por fase do build
       components/    o que duas ou mais telas usam (menu, rodapé, atalhos)
       lib/           funções soltas usadas por mais de uma tela
     AppRoutes.jsx    junta as telas nas rotas
@@ -74,7 +78,7 @@ https://santa-monica-rede-de-ensino.github.io/frontend-qualidade-SMRE/. Rode na 
 | `npm run deploy:tutorial-analise-desligamento` | `/tutorial-analise-desligamento/` | Tutorial do ticket de Análise de Desligamento no Suporte CSC, sem login |
 | `npm run deploy:tutorial-consulta-tickets` | `/tutorial-consulta-tickets/` | Tutorial de consulta dos tickets por tópico de ajuda no Suporte CSC, sem login |
 
-Os tutoriais usam os arquivos do Guia (`src/features/Guia/conteudo*.jsx`), e cada endereço só muda
+Os tutoriais usam os arquivos do Guia (`src/features/guia/conteudo*.jsx`), e cada endereço só muda
 depois do seu próprio deploy. Para ver um tutorial na máquina: `npm run start:tutorial-<nome>`. Os
 tutoriais do Suporte CSC dividem as telas em `telasHelpdesk.jsx` (formulário) e `telasTickets.jsx`
 (lista de tickets); cada tópico tem seu `conteudo*.jsx`.

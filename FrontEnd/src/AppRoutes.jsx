@@ -9,28 +9,28 @@ import {
     useLocation
 } from "react-router-dom";
 
-import LoginPage from './features/LoginPage';
+import LoginPage from './features/login';
 import ChatButton from './features/chat/ChatButton';
-import HomePage from './features/HomePage/index.jsx';
-import EnviaReset from './features/LoginPage/enviaReset.jsx';
-import ResetSenha from './features/Usuarios/resetsenha.jsx';
-import UploadCC from './features/uploadCC/uploadCC.jsx';
-import UploadGPT from './features/uploadCC/uploadGPT.jsx';
-import ContaDocs from './features/uploadCC/contaDocs.jsx';
-import ListaDocs from "./features/uploadCC/listaDocs";
-import Qualidade from "./features/Qualidade/qualidade";
-import UploadGPTFotos from "./features/uploadCC/uploadGPTFotos.jsx";
-import ContraCheque from "./features/HomePage/contra_cheque.jsx";
-import Ramais from "./features/Ramais/ramais.jsx";
-import Aniversariantes from "./features/Aniversariantes/aniversariantes.jsx";
-import EmConstrucao from "./features/EmConstrucao/emConstrucao.jsx";
-import Guia from "./features/Guia/guia.jsx";
-import { emProducao } from "./config/fase";
+import HomePage from './features/inicio/index.jsx';
+import EnviaReset from './features/login/enviaReset.jsx';
+import ResetSenha from './features/login/resetsenha.jsx';
+import UploadCC from './features/documentos/uploadCC.jsx';
+import UploadGPT from './features/documentos/uploadGPT.jsx';
+import ContaDocs from './features/documentos/contaDocs.jsx';
+import ListaDocs from "./features/documentos/listaDocs";
+import Qualidade from "./features/qualidade/qualidade";
+import UploadGPTFotos from "./features/documentos/uploadGPTFotos.jsx";
+import ContraCheque from "./features/inicio/contra_cheque.jsx";
+import Ramais from "./features/ramais/ramais.jsx";
+import Aniversariantes from "./features/aniversariantes/aniversariantes.jsx";
+import EmConstrucao from "./features/em-construcao/emConstrucao.jsx";
+import Guia from "./features/guia/guia.jsx";
+import { emProducao } from "./shared/config/fase";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import { AuthProvider, AuthContext } from "./contexts/auth";
+import { AuthProvider, AuthContext } from "./shared/auth/auth";
 
 const AppContent = () => {
     const location = useLocation();

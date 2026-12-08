@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { PartyPopper, HeartPulse, FileText, Palmtree, Receipt, BadgeCheck, Phone, MonitorCheck, BookOpen } from 'lucide-react';
-import { emProducao } from '../../config/fase';
+import { emProducao } from '../config/fase';
 import { linkEmConstrucao } from '../lib/linkEmConstrucao';
 import './menu.css';
 
-import LogoNegativa from '../../img/Portal_Func/SMRE_logo_negativo.png';
-import IconMenu from '../../img/Portal_Func/Três pontos Desktop - Menu de Usuário.png';
+import LogoNegativa from '../assets/Portal_Func/SMRE_logo_negativo.png';
+import IconMenu from '../assets/Portal_Func/Três pontos Desktop - Menu de Usuário.png';
 
 const ITENS_MENU = [
     { id: 1, nome: 'ANIVERSARIANTES', Icon: PartyPopper, link: '/aniversariantes' },

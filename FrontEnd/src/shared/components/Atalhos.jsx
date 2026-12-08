@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PartyPopper, HeartPulse, FileText, Palmtree, Receipt, BadgeCheck, MonitorCheck } from 'lucide-react';
-import { emProducao } from '../../config/fase';
+import { emProducao } from '../config/fase';
 import { linkEmConstrucao } from '../lib/linkEmConstrucao';
 import './Atalhos.css';
 
