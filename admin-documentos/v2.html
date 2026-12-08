@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin de documentos · mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #006CB5; --ciano: #00A6E4; --laranja: #F5821F; --laranja-escuro: #c9620a;
+    --fundo-portal: #f0f4f8; --fundo-pagina: #e3e9f0; --texto: #2b3440; --texto-suave: #5f6d7c;
+    --azul-claro: #eef6ff; --linha: #dbe4ee; --barra: #17202b; --barra-borda: #2e3a48;
+    --verde: #1a7f37; --verde-claro: #e6f4ea; --vermelho: #b42318; --vermelho-claro: #fdecea;
+    --trilho: #dfe9f3; --branco: #fff;
+    --fonte: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo-pagina); color: var(--texto); font-family: var(--fonte); font-size: 15px; padding: 0 16px 40px; }
+  button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ===== barra de controle (não faz parte do design) ===== */
+  .ctl {
+    position: sticky; top: 0; z-index: 30; margin: 0 -16px; padding: 10px 16px; background: var(--barra);
+    color: #c9d3de; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; font-size: 13px;
+  }
+  .ctl-nome { color: #fff; font-weight: 900; margin-right: auto; }
+  .ctl-grupo { display: flex; align-items: center; gap: 8px; }
+  .seg { display: flex; border: 1px solid var(--barra-borda); border-radius: 9px; overflow: hidden; }
+  .seg button { background: transparent; color: #c9d3de; border: 0; padding: 7px 12px; cursor: pointer; font-size: 13px; }
+  .seg button + button { border-left: 1px solid var(--barra-borda); }
+  .seg button[aria-pressed="true"] { background: var(--laranja); color: #fff; font-weight: 700; }
+  /* ===== escolha da Pamela ===== */
+  .briefing { max-width: 1180px; margin: 26px auto 0; display: grid; gap: 12px; }
+  .briefing h1 { margin: 0; color: var(--azul); font-weight: 900; font-size: clamp(1.3rem, 3vw, 1.7rem); text-wrap: balance; }
+  .briefing > p { margin: 0; color: var(--texto-suave); line-height: 1.6; max-width: 75ch; }
+  .opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .opcao {
+    text-align: left; background: #fff; border: 2px solid transparent; border-radius: 14px; padding: 14px 16px; cursor: pointer;
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; box-shadow: 0 4px 14px rgba(0,60,110,.08); color: var(--texto);
+    transition: border-color .2s, transform .2s;
+  }
+  .opcao:hover { transform: translateY(-2px); }
+  .opcao[aria-pressed="true"] { border-color: var(--laranja); }
+  .opcao-letra { grid-row: span 2; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--azul-claro); color: var(--azul); font-weight: 900; font-size: 1.1rem; }
+  .opcao[aria-pressed="true"] .opcao-letra { background: var(--laranja); color: #fff; }
+  .opcao strong { color: var(--azul); }
+  .opcao > span:last-child { color: var(--texto-suave); line-height: 1.5; font-size: .9rem; }
+  .decisao { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--texto-suave); font-size: .92rem; }
+  .decisao b { color: var(--texto); }
+  .marca { background: #fff; border-radius: 20px; padding: 4px 12px; box-shadow: 0 0 0 1px var(--linha); }
+  .marca b { color: var(--laranja-escuro); }
+
+  /* ===== moldura do Portal ===== */
+  .frame {
+    container: frame / inline-size; max-width: 1180px; margin: 14px auto 0; background: var(--fundo-portal);
+    border-radius: 18px; overflow: hidden; box-shadow: 0 18px 50px rgba(10,40,70,.18);
+  }
+  .frame.celular { max-width: 390px; border-radius: 28px; }
+  .p-nav { background: linear-gradient(90deg, var(--azul), var(--ciano)); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; }
+  .p-logo { height: 46px; }
+  .p-user { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+  .p-avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; background: rgba(255,255,255,.22); border: 2px solid rgba(255,255,255,.6); }
+  .p-corpo { padding: 16px 24px 32px; }
+  .p-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .p-nav-btn { width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid rgba(0,108,181,.2); background: #fff; color: var(--azul); display: grid; place-items: center; }
+  .p-titulo { color: var(--azul); font-weight: 900; font-size: 1.3rem; margin-left: 6px; }
+  .abas { margin-left: auto; display: flex; gap: 4px; background: #fff; padding: 4px; border-radius: 12px; box-shadow: 0 0 0 1px var(--linha); }
+  .abas button { border: 0; background: none; padding: 8px 14px; border-radius: 9px; cursor: pointer; font-weight: 700; color: var(--texto-suave); }
+  .abas button[aria-selected="true"] { background: var(--azul); color: #fff; }
+
+  /* ===== peças comuns ===== */
+  .cartao { background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px rgba(0,108,181,.08), 0 10px 30px rgba(0,40,80,.05); padding: 20px; }
+  .cartao h2 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 900; color: var(--texto); }
+  .sub { margin: 0 0 14px; color: var(--texto-suave); font-size: .9rem; line-height: 1.5; }
+  .btn { border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-pri { background: var(--laranja); color: #fff; }
+  .btn-pri:hover { background: var(--laranja-escuro); }
+  .btn-sec { background: var(--azul-claro); color: var(--azul); }
+  .btn-fant { background: none; color: var(--texto-suave); }
+  .acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+  .campo { display: grid; gap: 6px; margin-bottom: 14px; align-content: start; }
+  .campo label { font-weight: 700; font-size: .85rem; }
+  .campo .dica { font-size: .8rem; color: var(--texto-suave); }
+  .campo input, .campo select { height: 42px; border: 1.5px solid var(--linha); border-radius: 10px; padding: 0 12px; background: #fff; }
+  .campo input:focus, .campo select:focus { border-color: var(--azul); outline: none; box-shadow: 0 0 0 3px rgba(0,108,181,.15); }
+  .grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+
+  /* área de soltar arquivo */
+  .soltar {
+    border: 2px dashed #9ec3e3; border-radius: 16px; background: var(--azul-claro); display: grid; place-items: center;
+    text-align: center; padding: 28px 18px; cursor: pointer; transition: background .2s, border-color .2s; min-height: 200px;
+  }
+  .soltar.sobre { background: #dcecfb; border-color: var(--azul); }
+  .soltar svg { color: var(--azul); }
+  .soltar strong { display: block; margin-top: 10px; font-size: 1rem; }
+  .soltar span { color: var(--texto-suave); font-size: .85rem; }
+  .soltar u { color: var(--azul); font-weight: 700; text-decoration: none; }
+  .arquivo { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; border: 1.5px solid var(--linha); border-radius: 12px; padding: 12px 14px; margin-top: 12px; background: #fff; }
+  .arquivo .ext { grid-row: span 2; width: 40px; height: 48px; border-radius: 6px; background: #fdecea; color: var(--vermelho); font-weight: 900; font-size: .7rem; display: grid; place-items: center; }
+  .arquivo b { font-size: .9rem; overflow-wrap: anywhere; }
+  .arquivo small { grid-column: 2; color: var(--texto-suave); }
+  .arquivo button { grid-row: span 2; border: 0; background: none; color: var(--texto-suave); cursor: pointer; font-size: 1.2rem; }
+  .progresso { grid-column: 2; height: 6px; border-radius: 3px; background: var(--trilho); overflow: hidden; }
+  .progresso i { display: block; height: 100%; width: 0; background: var(--azul); border-radius: 3px; transition: width .2s linear; }
+
+  /* lista de documentos */
+  .tabela { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .tabela th { text-align: left; font-size: .78rem; color: var(--texto-suave); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--linha); }
+  .tabela td { padding: 12px 10px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+  .tabela tr:hover td { background: #f7fafd; }
+  .doc-nome { display: flex; align-items: center; gap: 10px; }
+  .doc-nome .ext { width: 30px; height: 36px; border-radius: 5px; background: #fdecea; color: var(--vermelho); font-weight: 900; font-size: .6rem; display: grid; place-items: center; flex-shrink: 0; }
+  .doc-nome b { display: block; }
+  .doc-nome small { color: var(--texto-suave); }
+  .selo { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+  .selo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .selo.pub { background: var(--verde-claro); color: var(--verde); }
+  .selo.ras { background: #eef1f4; color: #55606c; }
+  .selo.ven { background: #fff3e8; color: #9a4a06; }
+  .publico { color: var(--texto-suave); font-size: .85rem; }
+  .publico b { color: var(--texto); }
+
+  /* passo a passo */
+  .passos { display: flex; gap: 8px; margin-bottom: 20px; counter-reset: p; }
+  .passos li { list-style: none; flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--texto-suave); font-size: .88rem; }
+  .passos li::before { counter-increment: p; content: counter(p); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 1.5px var(--linha); flex-shrink: 0; }
+  .passos li::after { content: ""; flex: 1; height: 2px; background: var(--linha); }
+  .passos li:last-child::after { display: none; }
+  .passos li.feito::before { content: "✓"; background: var(--azul); color: #fff; box-shadow: none; }
+  .passos li.atual { color: var(--azul); }
+  .passos li.atual::before { background: var(--laranja); color: #fff; box-shadow: none; }
+  .passos ol, ol.passos { padding: 0; margin: 0 0 20px; }
+
+  /* gaveta */
+  .biblioteca { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filtros input { flex: 1; min-width: 160px; height: 38px; border: 1.5px solid var(--linha); border-radius: 10px; padding: 0 12px; }
+  .filtros button { border: 0; background: #eef1f4; border-radius: 20px; padding: 0 14px; height: 38px; font-weight: 700; cursor: pointer; color: var(--texto-suave); }
+  .filtros button[aria-pressed="true"] { background: var(--azul); color: #fff; }
+  .gaveta { position: sticky; top: 70px; border-top: 4px solid var(--laranja); }
+  .gaveta .soltar { min-height: 140px; padding: 18px; }
+
+  .lado-a-lado { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; }
+
+  /* ===== quem pode ver ===== */
+  .doc-topo { display: flex; align-items: center; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
+  .doc-topo .ext { width: 38px; height: 46px; border-radius: 6px; background: #fdecea; color: var(--vermelho); font-weight: 900; font-size: .7rem; display: grid; place-items: center; }
+  .doc-topo b { font-size: 1.05rem; }
+  .doc-topo small { display: block; color: var(--texto-suave); }
+
+  .regra { background: var(--azul-claro); border-radius: 12px; padding: 12px 14px; line-height: 1.6; font-size: .95rem; color: #1f4f78; }
+  .regra b { color: var(--azul); }
+
+  .fichas { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ficha {
+    border: 1.5px solid var(--linha); background: #fff; border-radius: 20px; padding: 6px 12px; cursor: pointer; font-weight: 700;
+    font-size: .85rem; color: var(--texto-suave); display: inline-flex; gap: 6px; align-items: center;
+  }
+  .ficha small { font-weight: 400; opacity: .8; }
+  .ficha[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .ficha.todas[aria-pressed="true"] { background: #fff; color: var(--azul); border-color: var(--azul); }
+  .dim { margin-bottom: 16px; }
+  .dim-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .dim-cab b { font-size: .95rem; }
+  .dim-cab span { font-size: .8rem; color: var(--texto-suave); }
+
+  /* resultado: número principal + barras por unidade */
+  .resultado .numero { font-size: 52px; font-weight: 900; color: var(--azul); line-height: 1; letter-spacing: -.02em; }
+  .resultado .numero-leg { color: var(--texto-suave); margin: 6px 0 16px; }
+  .medidores { display: grid; gap: 10px; }
+  .medidor { display: grid; grid-template-columns: 150px 1fr 74px; gap: 10px; align-items: center; font-size: .85rem; }
+  .medidor .trilho { height: 10px; border-radius: 5px; background: var(--trilho); overflow: hidden; }
+  .medidor .trilho i { display: block; height: 100%; background: var(--azul); border-radius: 0 4px 4px 0; transition: width .35s ease; }
+  .medidor .valor { text-align: right; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .medidor .valor b { color: var(--texto); }
+  .medidor.zero .nome { color: #98a3ae; }
+  .ver-como { margin-top: 18px; border-top: 1px solid var(--linha); padding-top: 14px; }
+  .ver-como select { width: 100%; height: 40px; border: 1.5px solid var(--linha); border-radius: 10px; padding: 0 10px; background: #fff; }
+  .veredito { margin-top: 10px; border-radius: 10px; padding: 10px 12px; font-size: .88rem; line-height: 1.5; display: flex; gap: 8px; }
+  .veredito.sim { background: var(--verde-claro); color: #14532d; }
+  .veredito.nao { background: var(--vermelho-claro); color: #7a1c12; }
+  .veredito b { display: block; }
+  .tabela-dados { margin-top: 10px; font-size: .82rem; }
+  .tabela-dados summary { cursor: pointer; color: var(--azul); font-weight: 700; }
+
+  /* perfis salvos */
+  .perfis { margin-bottom: 16px; padding: 16px 20px; }
+  .perfis-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .perfis-cab h2 { margin: 0; }
+  .perfis-cab .estado { font-size: .85rem; color: var(--texto-suave); }
+  .perfis-cab .estado b { color: var(--azul); }
+  .botoes-perfil { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .perfis-cab .btn { padding: 8px 14px; }
+  .aviso-impacto { background: #fff3e8; color: #7a4210; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; line-height: 1.55; font-size: .92rem; }
+  .aviso-impacto b { display: block; color: #5c3009; }
+  .aviso-impacto .mais { color: var(--verde); font-weight: 900; }
+  .aviso-impacto .menos { color: var(--vermelho); font-weight: 900; }
+
+  /* grupos do documento */
+  .grupos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; font-size: .9rem; color: var(--texto-suave); }
+  .grupos > span { font-weight: 700; color: var(--texto); }
+  .grupo { display: inline-flex; align-items: center; border: 1.5px solid var(--linha); background: #fff; border-radius: 10px; overflow: hidden; }
+  .grupo button { border: 0; background: none; cursor: pointer; padding: 7px 10px; }
+  .grupo .g-nome { font-weight: 700; color: var(--texto-suave); }
+  .grupo .g-nome small { font-weight: 400; margin-left: 4px; }
+  .grupo .g-tira { color: #98a3ae; padding-left: 2px; }
+  .grupo.atual { border-color: var(--azul); box-shadow: inset 0 0 0 1px var(--azul); }
+  .grupo.atual .g-nome { color: var(--azul); }
+  .grupos .ou { font-weight: 900; color: var(--laranja-escuro); font-size: .8rem; }
+  .grupos .mais-grupo { border: 1.5px dashed #9ec3e3; background: none; color: var(--azul); border-radius: 10px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
+  .perfil {
+    border: 1.5px solid var(--linha); background: #fff; border-radius: 12px; padding: 8px 12px; cursor: pointer; text-align: left;
+    display: grid; gap: 2px; min-width: 170px; max-width: 260px;
+  }
+  .perfil b { font-size: .88rem; }
+  .perfil small { color: var(--texto-suave); font-size: .76rem; line-height: 1.35; }
+  .perfil[aria-pressed="true"] { border-color: var(--azul); background: var(--azul-claro); box-shadow: inset 0 0 0 1px var(--azul); }
+  .perfil.novo { border-style: dashed; color: var(--azul); place-content: center; font-weight: 700; font-size: .88rem; }
+  .lista-perfis { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .salvar-perfil { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .salvar-perfil input { flex: 1; min-width: 200px; height: 40px; border: 1.5px solid var(--azul); border-radius: 10px; padding: 0 12px; }
+
+  /* A · conjuntos */
+  .conjuntos { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; }
+  .venn-caixa { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; align-items: start; }
+  .venn { grid-column: 1 / -1; width: 100%; max-width: 440px; margin: 0 auto; display: block; }
+  .venn text { font-family: var(--fonte); }
+
+  /* B · blocos ligados (estilo automação) */
+  .tela-blocos {
+    background-color: #f6f9fc; background-image: radial-gradient(#c9d6e3 1.2px, transparent 1.2px); background-size: 18px 18px;
+    border-radius: 16px; box-shadow: 0 0 0 1px var(--linha); padding: 26px 18px; overflow-x: auto;
+  }
+  .fluxo { display: flex; align-items: stretch; min-width: max-content; }
+  .no {
+    width: 172px; background: #fff; border-radius: 14px; box-shadow: 0 6px 18px rgba(0,40,80,.10), 0 0 0 1.5px var(--linha);
+    position: relative; cursor: pointer; text-align: left; border: 0; padding: 0; display: flex; flex-direction: column;
+  }
+  .no[aria-pressed="true"] { box-shadow: 0 6px 18px rgba(0,40,80,.12), 0 0 0 2.5px var(--laranja); }
+  .no-cab { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px 14px 0 0; color: #fff; font-weight: 900; font-size: .85rem; }
+  .no-corpo { padding: 10px 12px 12px; font-size: .82rem; color: var(--texto-suave); display: grid; gap: 8px; flex: 1; }
+  .no-corpo .fichas .ficha { padding: 3px 8px; font-size: .75rem; cursor: default; }
+  .no-conta { display: flex; align-items: baseline; gap: 6px; border-top: 1px dashed var(--linha); padding-top: 8px; margin-top: auto; }
+  .no-conta b { color: var(--texto); font-size: 1.15rem; }
+  .porta { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2.5px solid #8fb3d6; transform: translateY(-50%); }
+  .porta.e { left: -7px; } .porta.s { right: -7px; }
+  .liga { width: 40px; align-self: center; height: 2.5px; background: #8fb3d6; position: relative; }
+  .liga::after { content: ""; position: absolute; right: 2px; top: -4px; border: 5px solid transparent; border-left: 7px solid #8fb3d6; border-right: 0; }
+  .liga small { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: .7rem; font-weight: 900; color: #6c8fb2; background: #f6f9fc; padding: 0 4px; }
+  .no.fim { width: 150px; }
+  .no.fim .no-corpo { place-content: center; text-align: center; }
+  .no.fim .grande { font-size: 40px; font-weight: 900; color: var(--azul); line-height: 1; }
+  .editor-no { margin-top: 16px; }
+  .blocos-baixo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; margin-top: 16px; align-items: start; }
+
+  /* C · quadros */
+  .quadros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 320px; gap: 14px; align-items: start; }
+  .quadro { padding: 0; overflow: hidden; }
+  .quadro-cab { padding: 14px 16px; border-bottom: 1px solid var(--linha); display: flex; justify-content: space-between; align-items: center; }
+  .quadro-cab b { font-size: .95rem; }
+  .quadro ul { list-style: none; margin: 0; padding: 6px; max-height: 360px; overflow: auto; }
+  .quadro li label { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: .9rem; }
+  .quadro li label:hover { background: #f4f8fc; }
+  .quadro li input { width: 17px; height: 17px; accent-color: var(--azul); flex-shrink: 0; }
+  .quadro li small { margin-left: auto; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .quadro .todas-nota { padding: 8px 16px 12px; font-size: .78rem; color: var(--texto-suave); }
+
+  /* ===== celular e telas estreitas ===== */
+  @container frame (max-width: 900px) {
+    .biblioteca, .lado-a-lado, .conjuntos, .blocos-baixo { grid-template-columns: 1fr; }
+    .quadros { grid-template-columns: 1fr 1fr; }
+    .quadros .resumo { grid-column: 1 / -1; }
+    .gaveta { position: static; }
+  }
+  @container frame (max-width: 520px) {
+    .p-nav { padding: 12px 16px; } .p-logo { height: 36px; } .p-user span { display: none; }
+    .p-corpo { padding: 12px 12px 24px; }
+    .abas { margin: 10px 0 0; width: 100%; } .abas button { flex: 1; padding: 8px 6px; font-size: .85rem; }
+    .grade2, .quadros { grid-template-columns: 1fr; }
+    .passos li span { display: none; }
+    .tabela thead { display: none; }
+    .tabela tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px solid #eef2f6; }
+    .tabela td { border: 0; padding: 3px 4px; }
+    .tabela td.col-publico { grid-column: 1 / -1; }
+    .tabela td.col-data { display: none; }
+    .medidor { grid-template-columns: 1fr 70px; }
+    .medidor .trilho { grid-column: 1 / -1; grid-row: 2; }
+    .resultado .numero { font-size: 44px; }
+    .fluxo { flex-direction: column; min-width: 0; align-items: stretch; }
+    .no, .no.fim { width: 100%; }
+    .liga { width: 2.5px; height: 34px; align-self: center; }
+    .liga::after { right: -4px; top: auto; bottom: 0; border: 5px solid transparent; border-top: 7px solid #8fb3d6; border-bottom: 0; }
+    .liga small { top: 50%; left: 12px; transform: translateY(-50%); white-space: nowrap; }
+    .porta.e { left: 50%; top: -7px; transform: translateX(-50%); } .porta.s { right: auto; left: 50%; top: auto; bottom: -7px; transform: translateX(-50%); }
+    .venn-caixa { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  /* blocos na vertical, escolha dentro do próprio cartão */
+  .fluxo { flex-direction: column; min-width: 0; align-items: center; }
+  .no, .no.fim { width: 100%; max-width: 330px; cursor: default; }
+  .no.aberto { max-width: 560px; box-shadow: 0 6px 18px rgba(0,40,80,.12), 0 0 0 2.5px var(--laranja); }
+  .no-corpo .fichas .ficha { padding: 5px 11px; font-size: .8rem; }
+  .no-corpo .fichas button.ficha { cursor: pointer; }
+  .adicionar { justify-self: start; border: 1.5px dashed #9ec3e3; background: none; color: var(--azul); border-radius: 20px; padding: 4px 12px; font-weight: 700; font-size: .8rem; cursor: pointer; }
+  .adicionar.pronto { justify-self: end; border: 0; background: var(--laranja); color: #fff; padding: 6px 18px; }
+  .busca { width: 100%; height: 36px; border: 1.5px solid var(--linha); border-radius: 10px; padding: 0 12px; }
+  .liga { width: 2.5px; height: 34px; align-self: center; flex-shrink: 0; }
+  .liga::after { right: -4px; top: auto; bottom: 0; border: 5px solid transparent; border-top: 7px solid #8fb3d6; border-bottom: 0; }
+  .liga small { top: 50%; left: 12px; transform: translateY(-50%); white-space: nowrap; }
+  .porta.e { left: 50%; top: -7px; transform: translateX(-50%); }
+  .porta.s { right: auto; left: 50%; top: auto; bottom: -7px; transform: translateX(-50%); }
+  .recebe { margin-top: 16px; padding: 14px 20px; }
+  .recebe summary { cursor: pointer; font-weight: 700; color: var(--azul); }
+  .recebe .resultado { margin-top: 14px; }
+
+  /* perfis salvos */
+  .perfis { margin: 16px 0 0; }
+  .lista-perfis { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; overflow: visible; }
+  .perfil { min-width: 0; max-width: none; padding: 14px; gap: 10px; align-content: start; border-radius: 14px; }
+  .perfil b { font-size: .95rem; }
+  .perfil .linhas { display: grid; gap: 5px; }
+  .perfil .linha { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--texto-suave); }
+  .perfil .linha i { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+  .perfil .rodape { border-top: 1px dashed var(--linha); padding-top: 8px; font-size: .8rem; color: var(--texto-suave); }
+  .perfil .rodape strong { color: var(--azul); font-size: 1.05rem; }
+  .perfil.novo { place-content: center; text-align: center; border: 2px dashed #9ec3e3; background: var(--azul-claro); color: var(--azul); gap: 4px; min-height: 130px; }
+  .perfil.novo span { font-size: 1.7rem; line-height: 1; font-weight: 900; }
+  .adicionar, .adicionar.pronto { justify-self: stretch; width: 100%; min-height: 52px; border-radius: 12px; font-size: 1rem; font-weight: 900; }
+  .adicionar { border: 2px dashed #9ec3e3; background: var(--azul-claro); }
+  .adicionar.pronto { border: 0; background: var(--laranja); }
+  .no.aberto { max-width: 330px; }
+  .galho { width: 100%; border: 2px dashed #8fb3d6; border-radius: 16px; padding: 14px; display: grid; gap: 12px; background: rgba(255,255,255,.7); }
+  .galho .busca { max-width: 360px; justify-self: center; background: #fff; }
+  .galho-linha { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .opc { width: 138px; display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px rgba(0,40,80,.10), 0 0 0 1.5px var(--linha); cursor: pointer; text-align: left; overflow: hidden; }
+  .opc-nome { flex: 1; display: flex; align-items: center; min-height: 46px; padding: 8px 12px; border-top: 6px solid var(--cor); font-weight: 900; font-size: .85rem; }
+  .opc-conta { padding: 6px 12px 10px; font-size: .78rem; color: var(--texto-suave); }
+  .opc-conta b { color: var(--texto); font-size: 1rem; }
+  .opc[aria-pressed="true"] { background: var(--azul); color: #fff; box-shadow: 0 6px 18px rgba(0,40,80,.18); }
+  .opc[aria-pressed="true"] .opc-conta, .opc[aria-pressed="true"] .opc-conta b { color: #fff; }
+  .opc[hidden] { display: none; }
+  body[data-cor="a"] { --h-doc: #e8eef5; --f-doc: #24384f; --c-doc: #24384f; --h-unidades: #dcecfa; --f-unidades: #0a4f86; --c-unidades: #0a6bb5; --h-setores: #d9f1ef; --f-setores: #0d5c58; --c-setores: #12807a; --h-cargos: #e9e5fb; --f-cargos: #43358c; --c-cargos: #5b4bc0; --h-fim: #fdead9; --f-fim: #8a4208; --c-fim: #c9620a; }
+  body[data-cor="b"] { --h-doc: #12324f; --f-doc: #fff; --c-doc: #12324f; --h-unidades: #175a8c; --f-unidades: #fff; --c-unidades: #175a8c; --h-setores: #2079ad; --f-setores: #fff; --c-setores: #1b6d9d; --h-cargos: #2f95bd; --f-cargos: #fff; --c-cargos: #227a9c; --h-fim: #f5821f; --f-fim: #fff; --c-fim: #c9620a; }
+  body[data-cor="c"] { --h-doc: #4b5a6a; --f-doc: #fff; --c-doc: #4b5a6a; --h-unidades: #3d6d99; --f-unidades: #fff; --c-unidades: #3d6d99; --h-setores: #3f8584; --f-setores: #fff; --c-setores: #347271; --h-cargos: #6f679f; --f-cargos: #fff; --c-cargos: #6f679f; --h-fim: #4c8a67; --f-fim: #fff; --c-fim: #3f7556; }
+  .fluxo .no-cab { background: var(--h); color: var(--f); }
+  .fluxo .no-corpo .ficha[aria-pressed="true"] { background: var(--cor); border-color: var(--cor); }
+  .fluxo .adicionar:not(.pronto) { border: 0; color: #fff; background: linear-gradient(135deg, #006CB5 0%, #00A6E4 100%); box-shadow: 0 4px 12px rgba(0,108,181,.25); }
+  .fluxo .adicionar:not(.pronto):hover { filter: brightness(1.08); }
+  .opc[aria-pressed="true"] { background: var(--cor); }
+  .fluxo .grande { color: var(--c-fim); }
+</style>
+</head>
+<body data-cor="a">
+
+<div class="ctl">
+  <span class="ctl-nome">Admin de documentos · mockup</span>
+  <div class="ctl-grupo"><span>Tela</span>
+    <div class="seg" id="ctlTela"><button data-v="subir">1 · Subir documento</button><button data-v="ver">2 · Quem pode ver</button></div>
+  </div>
+  <div class="ctl-grupo" hidden><span>Opção</span>
+    <div class="seg" id="ctlOpcao"><button data-v="a">A</button><button data-v="b">B</button><button data-v="c">C</button></div>
+  </div>
+  <div class="ctl-grupo"><span>Aparelho</span>
+    <div class="seg" id="ctlAparelho"><button data-v="pc">Computador</button><button data-v="cel">Celular</button></div>
+  </div>
+</div>
+
+<section class="briefing">
+  <h1 id="pergunta"></h1>
+  <p id="contexto" hidden></p>
+  <div class="opcoes" id="opcoes" hidden></div>
+  <div class="decisao" id="decisao" hidden></div>
+</section>
+
+<div class="frame" id="frame">
+  <header class="p-nav">
+    <img class="p-logo" src="logo.png" alt="Santa Mônica">
+    <div class="p-user"><span>Pamela · Administradora</span><div class="p-avatar">P</div></div>
+  </header>
+
+  <main class="p-corpo">
+    <div class="p-barra">
+      <span class="p-nav-btn" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></span>
+      <span class="p-nav-btn" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg></span>
+      <span class="p-titulo">Documentos</span>
+      <div class="abas" role="tablist">
+        <button role="tab" data-v="subir">Subir documento</button>
+        <button role="tab" data-v="ver">Quem pode ver</button>
+      </div>
+    </div>
+
+    <!-- ================= TELA 1 · SUBIR DOCUMENTO ================= -->
+
+    <!-- 1A · tudo numa página -->
+    <section data-tela="subir" data-op="a">
+      <div class="lado-a-lado" style="margin-top:16px">
+        <div class="cartao">
+          <h2>Informações do documento</h2>
+          <p class="sub">É assim que o colaborador vai encontrar o documento no Portal.</p>
+          <div class="campo"><label>Título</label><input value="Manual do Coordenador Pedagógico 2027"></div>
+          <div class="grade2">
+            <div class="campo"><label>Código</label><input value="PS.04.2.1"><span class="dica">Opcional</span></div>
+            <div class="campo"><label>Versão</label><input value="3"></div>
+          </div>
+          <div class="grade2">
+            <div class="campo"><label>Categoria</label><select><option>Procedimentos</option><option>Políticas</option><option>Formulários</option><option>Manuais</option></select></div>
+            <div class="campo"><label>Válido até</label><input type="date" value="2027-12-31"><span class="dica">Avisamos você 30 dias antes</span></div>
+          </div>
+          <div class="acoes">
+            <button class="btn btn-fant">Salvar como rascunho</button>
+            <button class="btn btn-pri" data-ir="ver">Próximo: quem pode ver →</button>
+          </div>
+        </div>
+        <div class="cartao">
+          <h2>Arquivo</h2>
+          <p class="sub">PDF, Word ou Excel, até 20 MB.</p>
+          <div class="soltar" data-soltar>
+            <div>
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <strong>Arraste o arquivo para cá</strong>
+              <span>ou <u>clique para escolher</u> no computador</span>
+            </div>
+          </div>
+          <div data-arquivo></div>
+        </div>
+      </div>
+      <div class="cartao" style="margin-top:18px">
+        <h2>Documentos que você já subiu</h2>
+        <p class="sub">Os 4 mais recentes.</p>
+        <table class="tabela" data-lista="4"></table>
+      </div>
+    </section>
+
+    <!-- 1B · passo a passo -->
+    <section data-tela="subir" data-op="b">
+      <div class="cartao" style="margin-top:16px; max-width:760px; margin-inline:auto">
+        <ol class="passos" id="passos">
+          <li><span>Arquivo</span></li><li><span>Informações</span></li><li><span>Quem pode ver</span></li><li><span>Revisar</span></li>
+        </ol>
+        <div data-passo="1">
+          <h2>Qual documento você quer publicar?</h2>
+          <p class="sub">Um arquivo por vez. Se for versão nova de um documento que já existe, a anterior sai do ar quando esta for publicada.</p>
+          <div class="soltar" data-soltar>
+            <div>
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <strong>Arraste o arquivo para cá</strong>
+              <span>ou <u>clique para escolher</u> · PDF, Word ou Excel, até 20 MB</span>
+            </div>
+          </div>
+          <div data-arquivo></div>
+        </div>
+        <div data-passo="2" hidden>
+          <h2>Como o documento vai aparecer?</h2>
+          <p class="sub">O título é o que o colaborador lê na lista e o que ele digita na busca.</p>
+          <div class="campo"><label>Título</label><input value="Manual do Coordenador Pedagógico 2027"></div>
+          <div class="grade2">
+            <div class="campo"><label>Código</label><input value="PS.04.2.1"></div>
+            <div class="campo"><label>Categoria</label><select><option>Manuais</option><option>Procedimentos</option><option>Políticas</option></select></div>
+          </div>
+          <div class="campo"><label>Válido até</label><input type="date" value="2027-12-31"><span class="dica">30 dias antes, você recebe um aviso para revisar.</span></div>
+        </div>
+        <div data-passo="3" hidden>
+          <h2>Quem pode ver?</h2>
+          <p class="sub">Reaproveite um perfil salvo ou monte um novo na próxima tela. Lá dá para ver quantas pessoas vão receber e conferir como fica para alguém.</p>
+          <div class="regra" data-regra></div>
+          <div class="acoes" style="justify-content:flex-start"><button class="btn btn-sec" data-ir="ver">Abrir a tela de quem pode ver</button></div>
+        </div>
+        <div data-passo="4" hidden>
+          <h2>Tudo certo?</h2>
+          <p class="sub">Confira antes de publicar. Depois de publicado, o documento aparece na hora para quem pode ver.</p>
+          <table class="tabela"><tbody>
+            <tr><td>Arquivo</td><td><b>manual-coordenador-2027.pdf</b> · 2,4 MB</td></tr>
+            <tr><td>Título</td><td><b>Manual do Coordenador Pedagógico 2027</b></td></tr>
+            <tr><td>Válido até</td><td><b>31/12/2027</b></td></tr>
+            <tr><td>Quem vê</td><td data-alcance-texto></td></tr>
+          </tbody></table>
+        </div>
+        <div class="acoes">
+          <button class="btn btn-fant" id="voltarPasso">← Voltar</button>
+          <button class="btn btn-pri" id="avancarPasso">Continuar →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1C · biblioteca com gaveta -->
+    <section data-tela="subir" data-op="c">
+      <div class="biblioteca" style="margin-top:16px">
+        <div class="cartao">
+          <h2>Biblioteca de documentos</h2>
+          <p class="sub">Tudo o que está publicado, em rascunho ou perto de vencer.</p>
+          <div class="filtros">
+            <input placeholder="Buscar por título ou código">
+            <button aria-pressed="true">Todos</button><button>Publicados</button><button>Rascunhos</button><button>Vencendo</button>
+          </div>
+          <table class="tabela" data-lista="6"></table>
+        </div>
+        <aside class="cartao gaveta">
+          <h2>Subir documento</h2>
+          <p class="sub">Solte o arquivo e preencha o básico. O público você define em seguida.</p>
+          <div class="soltar" data-soltar>
+            <div>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <strong>Arraste ou <u>escolha</u></strong>
+              <span>PDF, Word ou Excel</span>
+            </div>
+          </div>
+          <div data-arquivo></div>
+          <div class="campo" style="margin-top:14px"><label>Título</label><input value="Manual do Coordenador Pedagógico 2027"></div>
+          <div class="grade2">
+            <div class="campo"><label>Código</label><input value="PS.04.2.1"></div>
+            <div class="campo"><label>Válido até</label><input type="date" value="2027-12-31"></div>
+          </div>
+          <div class="acoes"><button class="btn btn-pri" data-ir="ver">Definir quem pode ver →</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= TELA 2 · QUEM PODE VER ================= -->
+    <div class="doc-topo" data-tela="ver">
+      <span class="ext">PDF</span>
+      <div><b>Manual do Coordenador Pedagógico 2027</b><small>PS.04.2.1 · versão 3 · válido até 31/12/2027</small></div>
+    </div>
+
+    <!-- Perfis salvos: aparecem nas três opções da tela 2 -->
+    <div class="grupos" data-tela="ver" id="grupos"></div>
+
+    <!-- 2A · conjuntos -->
+    <section data-tela="ver" data-op="a">
+      <div class="conjuntos">
+        <div class="cartao">
+          <h2>Quem está no meio dos três círculos vê o documento</h2>
+          <p class="sub">Cada círculo é uma escolha. A pessoa precisa estar nos três ao mesmo tempo.</p>
+          <div class="venn-caixa">
+            <svg class="venn" viewBox="0 0 400 362" role="img" aria-labelledby="vennTit">
+              <title id="vennTit">Interseção entre unidades, setores e cargos escolhidos</title>
+              <defs>
+                <clipPath id="cU"><circle cx="145" cy="125" r="105"/></clipPath>
+                <clipPath id="cS"><circle cx="255" cy="125" r="105"/></clipPath>
+              </defs>
+              <circle cx="145" cy="125" r="105" fill="#006CB5" fill-opacity=".10" stroke="#006CB5" stroke-width="2"/>
+              <circle cx="255" cy="125" r="105" fill="#00A6E4" fill-opacity=".10" stroke="#00A6E4" stroke-width="2"/>
+              <circle cx="200" cy="215" r="105" fill="#7a5af5" fill-opacity=".08" stroke="#7a5af5" stroke-width="2"/>
+              <g clip-path="url(#cU)"><g clip-path="url(#cS)"><circle cx="200" cy="215" r="105" fill="#F5821F" fill-opacity=".9" stroke="#fff" stroke-width="2"/></g></g>
+              <text x="200" y="158" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" data-total-grupo>0</text>
+              <text x="200" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">pessoas</text>
+              <text x="70" y="30" font-size="13" font-weight="900" fill="#006CB5">Unidades</text>
+              <text x="70" y="46" font-size="12" fill="#5f6d7c" data-venn="unidades"></text>
+              <text x="330" y="30" text-anchor="end" font-size="13" font-weight="900" fill="#0077a8">Setores</text>
+              <text x="330" y="46" text-anchor="end" font-size="12" fill="#5f6d7c" data-venn="setores"></text>
+              <text x="200" y="340" text-anchor="middle" font-size="13" font-weight="900" fill="#5b3fd1">Cargos</text>
+              <text x="200" y="356" text-anchor="middle" font-size="12" fill="#5f6d7c" data-venn="cargos"></text>
+            </svg>
+            <div class="dim" data-dim="unidades"></div>
+            <div class="dim" data-dim="setores"></div>
+            <div class="dim" data-dim="cargos" style="grid-column:1/-1"></div>
+          </div>
+        </div>
+        <aside class="cartao resultado" data-resultado></aside>
+      </div>
+    </section>
+
+    <!-- 2B · blocos ligados -->
+    <section data-tela="ver" data-op="b">
+      <div class="tela-blocos">
+        <div class="fluxo" id="fluxo"></div>
+      </div>
+      <div id="editorNo" hidden></div>
+      <details class="cartao recebe"><summary>Ver quem vai receber e conferir uma pessoa</summary><div class="resultado" data-resultado></div></details>
+    </section>
+
+    <!-- 2C · quadros -->
+    <section data-tela="ver" data-op="c">
+      <div class="quadros" style="margin-top:4px">
+        <div class="cartao quadro" data-quadro="unidades"></div>
+        <div class="cartao quadro" data-quadro="setores"></div>
+        <div class="cartao quadro" data-quadro="cargos"></div>
+        <aside class="cartao resultado resumo" data-resultado></aside>
+      </div>
+    </section>
+
+    <div class="cartao perfis" data-tela="ver" id="perfis"></div>
+
+    <div class="acoes" data-tela="ver">
+      <button class="btn btn-fant" data-ir="subir">← Voltar ao documento</button>
+      <button class="btn btn-sec">Salvar como rascunho</button>
+      <button class="btn btn-pri">Publicar para <span data-total>0</span> pessoas</button>
+    </div>
+  </main>
+</div>
+
+<input type="file" id="seletor" hidden>
+
+<script>
+  // ---------- dados de exemplo ----------
+  const DIMS = {
+    unidades: { titulo: 'Unidades', singular: 'unidade', itens: ['Central Administrativa', 'Barra', 'Campo Grande', 'Nova Iguaçu', 'Madureira'] },
+    setores:  { titulo: 'Setores',  singular: 'setor',   itens: ['Pedagógico', 'Secretaria', 'Financeiro', 'CSC - Qualidade', 'TI', 'Manutenção'] },
+    cargos:   { titulo: 'Cargos',   singular: 'cargo',   itens: ['Professor', 'Coordenador', 'Diretor', 'Analista', 'Assistente', 'Auxiliar'] },
+  };
+  // Quantas pessoas existem em cada unidade × setor × cargo: número fixo, parecido com o real
+  function qtd(u, s, c) {
+    const base = { 'Pedagógico': { Professor: 22, Coordenador: 3, Diretor: 1, Assistente: 2 },
+                   'Secretaria': { Assistente: 4, Auxiliar: 2, Coordenador: 1 },
+                   'Financeiro': { Analista: 2, Assistente: 2, Coordenador: 1 },
+                   'CSC - Qualidade': { Analista: 1, Coordenador: 0 },
+                   'TI': { Analista: 1, Auxiliar: 1 },
+                   'Manutenção': { Auxiliar: 5, Coordenador: 1 } };
+    let n = (base[s] || {})[c] || 0;
+    if (u === 'Central Administrativa') {
+      n = s === 'Pedagógico' ? (c === 'Coordenador' ? 2 : c === 'Diretor' ? 1 : 0)
+        : s === 'CSC - Qualidade' ? (c === 'Analista' ? 6 : c === 'Coordenador' ? 1 : 0)
+        : s === 'TI' ? (c === 'Analista' ? 5 : c === 'Auxiliar' ? 2 : 0)
+        : s === 'Financeiro' ? n * 4 : n;
+    }
+    const peso = { 'Barra': 1.2, 'Campo Grande': 1.4, 'Nova Iguaçu': 1.1, 'Madureira': .9, 'Central Administrativa': 1 }[u];
+    return Math.round(n * peso);
+  }
+  const PESSOAS = [
+    { nome: 'Leozinho Parente', u: 'Central Administrativa', s: 'CSC - Qualidade', c: 'Analista' },
+    { nome: 'Ana Ribeiro', u: 'Campo Grande', s: 'Pedagógico', c: 'Coordenador' },
+    { nome: 'Carlos Menezes', u: 'Barra', s: 'Pedagógico', c: 'Professor' },
+    { nome: 'Juliana Prado', u: 'Nova Iguaçu', s: 'Pedagógico', c: 'Diretor' },
+    { nome: 'Marcos Tavares', u: 'Madureira', s: 'Secretaria', c: 'Coordenador' },
+  ];
+
+  // Vazio numa dimensão = todas. Dentro da dimensão vale "ou"; entre dimensões vale "e".
+  // Um documento pode ter vários grupos: vê quem cabe em pelo menos um deles.
+  const novoGrupo = (u = [], s = [], c = [], base = null) => ({ unidades: new Set(u), setores: new Set(s), cargos: new Set(c), base });
+  const grupos = [novoGrupo([], ['Pedagógico', 'Secretaria'], ['Coordenador', 'Diretor'])];
+  let sel = grupos[0];
+  const ativo = d => sel[d].size ? [...sel[d]] : DIMS[d].itens;
+  const cabe = (g, u, s, c) => (!g.unidades.size || g.unidades.has(u)) && (!g.setores.size || g.setores.has(s)) && (!g.cargos.size || g.cargos.has(c));
+  // Soma por célula unidade×setor×cargo; cada célula entra uma vez, por mais grupos que a peguem.
+  // No sistema real a conta é por CPF, para quem tem dois vínculos também contar uma vez só.
+  function alcance(gs, soUnidade) {
+    let t = 0;
+    for (const u of soUnidade ? [soUnidade] : DIMS.unidades.itens) for (const s of DIMS.setores.itens) for (const c of DIMS.cargos.itens)
+      if (gs.some(g => cabe(g, u, s, c))) t += qtd(u, s, c);
+    return t;
+  }
+
+  function soma(us, ss, cs) {
+    let t = 0; for (const u of us) for (const s of ss) for (const c of cs) t += qtd(u, s, c); return t;
+  }
+  const TOTAL = soma(DIMS.unidades.itens, DIMS.setores.itens, DIMS.cargos.itens);
+  const fmt = n => n.toLocaleString('pt-BR');
+  const lista = arr => arr.length <= 1 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' ou ' + arr.at(-1);
+  // Quantas pessoas existem em um item, olhando só a dimensão dele
+  function porItem(d, item) {
+    const us = d === 'unidades' ? [item] : DIMS.unidades.itens, ss = d === 'setores' ? [item] : DIMS.setores.itens, cs = d === 'cargos' ? [item] : DIMS.cargos.itens;
+    return soma(us, ss, cs);
+  }
+  function textoDim(g, d) { return g[d].size ? lista([...g[d]]) : 'qualquer ' + DIMS[d].singular; }
+  const fraseGrupo = g => `quem é de <b>${textoDim(g, 'unidades')}</b>, ${g.setores.size ? 'do setor ' : 'de '}<b>${textoDim(g, 'setores')}</b> e ${g.cargos.size ? 'com cargo ' : 'com '}<b>${textoDim(g, 'cargos')}</b>`;
+  function textoRegra() {
+    if (grupos.length === 1) return `Vê ${fraseGrupo(grupos[0])}.`;
+    return 'Vê:' + grupos.map((g, i) => `<br>${i ? '<b>ou</b> ' : ''}${fraseGrupo(g)}`).join('') + '.';
+  }
+
+  // ---------- pedaços reaproveitados ----------
+  function fichasHTML(d, modo) {
+    const todas = sel[d].size === 0;
+    return `<div class="dim-cab"><b>${DIMS[d].titulo}</b><span>${todas ? 'Todas' : sel[d].size + ' escolhido' + (sel[d].size > 1 ? 's' : '')}</span></div>
+      <div class="fichas">
+        <button class="ficha todas" aria-pressed="${todas}" data-d="${d}" data-todas>${d === 'unidades' ? 'Selecionar todas' : 'Selecionar todos'}</button>
+        ${DIMS[d].itens.map(i => `<button class="ficha" aria-pressed="${sel[d].has(i)}" data-d="${d}" data-i="${i}">${i}${modo === 'conta' ? ` <small>${porItem(d, i)}</small>` : ''}</button>`).join('')}
+      </div>`;
+  }
+
+  function resultadoHTML() {
+    const t = alcance(grupos);
+    const linhas = DIMS.unidades.itens.map(u => ({ u, v: alcance(grupos, u), tot: soma([u], DIMS.setores.itens, DIMS.cargos.itens) }));
+    const pessoa = PESSOAS[verComo];
+    const vê = grupos.some(g => cabe(g, pessoa.u, pessoa.s, pessoa.c));
+    const motivoDe = g => g.unidades.size && !g.unidades.has(pessoa.u) ? `a unidade ${pessoa.u} não foi escolhida`
+                       : g.setores.size && !g.setores.has(pessoa.s) ? `o setor ${pessoa.s} não foi escolhido`
+                       : `o cargo ${pessoa.c} não foi escolhido`;
+    const motivo = vê ? '' : grupos.length === 1 ? motivoDe(grupos[0])
+                 : grupos.map((g, i) => `no grupo ${i + 1}, ${motivoDe(g)}`).join('; ');
+    return `
+      <h2>Quem vai receber</h2>
+      <div class="numero">${fmt(t)}</div>
+      <p class="numero-leg">de ${fmt(TOTAL)} colaboradores vão ver este documento. Cada pessoa conta uma vez, mesmo que caiba em dois grupos ou tenha dois vínculos.</p>
+      <div class="regra" style="margin-bottom:16px">${textoRegra()}</div>
+      <div class="medidores" role="list" aria-label="Pessoas que vão ver, por unidade">
+        ${linhas.map(l => `<div class="medidor ${l.v ? '' : 'zero'}" role="listitem" title="${l.u}: ${l.v} de ${l.tot} colaboradores">
+          <span class="nome">${l.u}</span>
+          <span class="trilho"><i style="width:${(l.v / l.tot) * 100}%"></i></span>
+          <span class="valor"><b>${l.v}</b> de ${l.tot}</span></div>`).join('')}
+      </div>
+      <details class="tabela-dados"><summary>Ver em tabela</summary>
+        <table class="tabela"><thead><tr><th>Unidade</th><th>Vão ver</th><th>Total</th></tr></thead>
+        <tbody>${linhas.map(l => `<tr><td>${l.u}</td><td>${l.v}</td><td>${l.tot}</td></tr>`).join('')}</tbody></table>
+      </details>
+      <div class="ver-como">
+        <div class="dim-cab"><b>Conferir uma pessoa</b></div>
+        <select data-ver-como>${PESSOAS.map((p, i) => `<option value="${i}" ${i === verComo ? 'selected' : ''}>${p.nome} · ${p.c}, ${p.s}</option>`).join('')}</select>
+        <div class="veredito ${vê ? 'sim' : 'nao'}">
+          <span aria-hidden="true">${vê ? '✓' : '✕'}</span>
+          <div><b>${pessoa.nome.split(' ')[0]} ${vê ? 'vai ver' : 'não vai ver'} este documento</b>
+          ${vê ? `${pessoa.c} do ${pessoa.s}, em ${pessoa.u}.` : `Porque ${motivo}.`}</div>
+        </div>
+      </div>`;
+  }
+  let verComo = 1;
+
+  // ---------- perfis salvos ----------
+  // Um perfil guarda só as escolhas; quem entra é recalculado na hora, então colaborador novo já entra
+  const PERFIS = [
+    { nome: 'Gestão pedagógica e secretaria', usos: 7, unidades: [], setores: ['Pedagógico', 'Secretaria'], cargos: ['Coordenador', 'Diretor'] },
+    { nome: 'Todos os colaboradores', usos: 23, unidades: [], setores: [], cargos: [] },
+    { nome: 'Professores', usos: 12, unidades: [], setores: ['Pedagógico'], cargos: ['Professor'] },
+    { nome: 'TI e Qualidade', usos: 4, unidades: ['Central Administrativa'], setores: ['TI', 'CSC - Qualidade'], cargos: [] },
+    { nome: 'Manutenção da Zona Oeste', usos: 2, unidades: ['Campo Grande', 'Barra'], setores: ['Manutenção'], cargos: [] },
+  ];
+  grupos[0].base = PERFIS[0];
+  let salvandoPerfil = false;
+  const mesmo = (a, b) => a.length === b.size && a.every(x => b.has(x));
+  const perfilDe = g => PERFIS.find(p => ['unidades', 'setores', 'cargos'].every(d => mesmo(p[d], g[d])));
+  const perfilAtual = () => perfilDe(sel);
+  function resumoPerfil(p) {
+    const t = soma(p.unidades.length ? p.unidades : DIMS.unidades.itens, p.setores.length ? p.setores : DIMS.setores.itens, p.cargos.length ? p.cargos : DIMS.cargos.itens);
+    const partes = ['unidades', 'setores', 'cargos'].filter(d => p[d].length).map(d => p[d].join(', '));
+    return `${partes.join(' · ') || 'Sem filtro'} · ${fmt(t)} pessoas`;
+  }
+  // Impacto de trocar as escolhas de um perfil: quem entra e quem sai nos documentos que já o usam
+  function impacto(p, g) {
+    const antes = novoGrupo(p.unidades, p.setores, p.cargos);
+    let mais = 0, menos = 0;
+    for (const u of DIMS.unidades.itens) for (const s of DIMS.setores.itens) for (const c of DIMS.cargos.itens) {
+      const a = cabe(antes, u, s, c), d = cabe(g, u, s, c);
+      if (d && !a) mais += qtd(u, s, c); if (a && !d) menos += qtd(u, s, c);
+    }
+    return { mais, menos };
+  }
+  let confirmandoEdicao = false;
+  function perfisHTML() {
+    const atual = perfilAtual();
+    const base = sel.base;
+    const mudou = base && base !== atual;
+    const estado = atual ? `Usando o perfil <b>${atual.nome}</b>`
+                 : mudou ? `Você mudou o perfil <b>${base.nome}</b>` : 'Escolha personalizada, ainda sem nome';
+    const botoes = !mudou ? '' : mudou
+      ? `<button class="btn btn-sec" data-atualizar-perfil>Atualizar “${base.nome}”</button>`
+      : '';
+    let aviso = '';
+    if (mudou && confirmandoEdicao) {
+      const { mais, menos } = impacto(base, sel);
+      aviso = `<div class="aviso-impacto" role="alert">
+        <b>“${base.nome}” é usado em ${base.usos} documentos já publicados.</b>
+        Se atualizar, a mudança vale para todos eles: <span class="mais">+${fmt(mais)} pessoas passam a ver</span> e
+        <span class="menos">−${fmt(menos)} deixam de ver</span>.
+        <div class="acoes" style="justify-content:flex-start;margin-top:10px">
+          <button class="btn btn-pri" data-confirmar-atualizacao>Atualizar os ${base.usos} documentos</button>
+          <button class="btn btn-sec" data-salvar-perfil>Não, salvar como perfil novo</button>
+          <button class="btn btn-fant" data-cancelar-atualizacao>Cancelar</button></div></div>`;
+    }
+    return `<div class="perfis-cab"><h2>Perfis salvos</h2><span class="estado">${estado}</span><span class="botoes-perfil">${botoes}</span></div>
+      ${aviso}
+      <div class="lista-perfis">
+        ${PERFIS.map((p, i) => {
+          const linhas = [['unidades', 'var(--c-unidades)', 'Todas as unidades'], ['setores', 'var(--c-setores)', 'Todos os setores'], ['cargos', 'var(--c-cargos)', 'Todos os cargos']]
+            .map(([d, cor, tudo]) => `<span class="linha"><i style="background:${cor}"></i>${p[d].join(', ') || tudo}</span>`).join('');
+          const t = soma(p.unidades.length ? p.unidades : DIMS.unidades.itens, p.setores.length ? p.setores : DIMS.setores.itens, p.cargos.length ? p.cargos : DIMS.cargos.itens);
+          return `<button class="perfil" data-perfil="${i}" aria-pressed="${p === atual}"><b>${p.nome}</b><span class="linhas">${linhas}</span>
+            <span class="rodape"><strong>${fmt(t)}</strong> pessoas · ${p.usos} documento${p.usos > 1 ? 's' : ''}</span></button>`;
+        }).join('')}
+        <button class="perfil novo" data-salvar-perfil><span>+</span>Salvar novo perfil</button>
+      </div>
+      ${salvandoPerfil ? `<div class="salvar-perfil">
+          <input id="nomePerfil" placeholder="Nome do perfil, ex.: Coordenadores da Barra" autofocus>
+          <button class="btn btn-pri" data-confirmar-perfil>Salvar perfil</button>
+          <button class="btn btn-fant" data-cancelar-perfil>Cancelar</button></div>` : ''}`;
+  }
+
+  function gruposHTML() {
+    const nomeGrupo = (g, i) => { const p = perfilDe(g); return p ? p.nome : `Grupo ${i + 1}`; };
+    return `<span>Este documento vai para:</span>` + grupos.map((g, i) => `${i ? '<span class="ou">OU</span>' : ''}
+      <span class="grupo ${g === sel ? 'atual' : ''}"><button class="g-nome" data-grupo="${i}">${nomeGrupo(g, i)}<small>${fmt(alcance([g]))}</small></button>
+      ${grupos.length > 1 ? `<button class="g-tira" data-tira-grupo="${i}" aria-label="Tirar ${nomeGrupo(g, i)}">×</button>` : ''}</span>`).join('') +
+      `<button class="mais-grupo" data-mais-grupo>+ outro grupo</button>`;
+  }
+
+  // ---------- tela 2, opção B: blocos ligados ----------
+  let noAberto = 'setores', aberto = null;
+  function fluxoHTML() {
+    const ordem = ['unidades', 'setores', 'cargos'];
+    const cores = { unidades: 'var(--c-unidades)', setores: 'var(--c-setores)', cargos: 'var(--c-cargos)' };
+    let passa = TOTAL, html = `
+      <div class="no"><div class="no-cab" style="--h:var(--h-doc);--f:var(--f-doc)">📄 Documento</div>
+        <div class="no-corpo"><b style="color:var(--texto)">Manual do Coordenador Pedagógico 2027</b><span>Todos os colaboradores</span>
+        <div class="no-conta"><b>${fmt(TOTAL)}</b> pessoas</div></div><span class="porta s"></span></div>`;
+    const acc = {};
+    ordem.forEach((d, k) => {
+      acc[d] = ativo(d);
+      const us = acc.unidades || DIMS.unidades.itens, ss = acc.setores || DIMS.setores.itens, cs = acc.cargos || DIMS.cargos.itens;
+      passa = soma(us, ss, cs);
+      const abre = aberto === d;
+      const escolhidos = sel[d].size ? [...sel[d]] : [d === 'unidades' ? 'Todas' : 'Todos'];
+      const corpo = `<span>Só quem é de:</span>
+        <div class="fichas">${escolhidos.map(i => `<span class="ficha" aria-pressed="true">${i}</span>`).join('')}</div>
+        <button class="adicionar ${abre ? 'pronto' : ''}" data-abrir="${d}">${abre ? 'Pronto' : '+ adicionar'}</button>`;
+      const opc = (nome, marcado, attr, conta) => `<button class="opc" style="--cor:${cores[d]}" aria-pressed="${marcado}" data-d="${d}" ${attr}>
+        <span class="opc-nome">${nome}</span><span class="opc-conta"><b>${fmt(conta)}</b> pessoas</span></button>`;
+      const galho = !abre ? '' : `<div class="liga"></div><div class="galho">
+        ${d === 'cargos' ? '<input class="busca" placeholder="Buscar cargo">' : ''}
+        <div class="galho-linha">${opc(d === 'unidades' ? 'Selecionar todas' : 'Selecionar todos', !sel[d].size, 'data-todas', TOTAL)}
+        ${DIMS[d].itens.map(i => opc(i, sel[d].has(i), `data-i="${i}"`, porItem(d, i))).join('')}</div></div>`;
+      html += `<div class="liga"><small>${k === 0 ? 'filtra' : 'e'}</small></div>
+        <div class="no ${abre ? 'aberto' : ''}" style="--cor:var(--c-${d})">
+          <span class="porta e"></span>
+          <div class="no-cab" style="--h:var(--h-${d});--f:var(--f-${d})">${DIMS[d].titulo}</div>
+          <div class="no-corpo">${corpo}
+            <div class="no-conta"><b>${fmt(passa)}</b> continuam</div></div>
+          <span class="porta s"></span>
+        </div>${galho}`;
+    });
+    html += `<div class="liga"><small>=</small></div>
+      <div class="no fim" style="cursor:default"><span class="porta e"></span><div class="no-cab" style="--h:var(--h-fim);--f:var(--f-fim)">✓ Vão ver</div>
+        <div class="no-corpo"><div class="grande">${fmt(passa)}</div><span>pessoas</span></div></div>`;
+    return html;
+  }
+  function editorNoHTML() {
+    return `<h2>Editar o bloco “${DIMS[noAberto].titulo}”</h2>
+      <p class="sub">Clique num bloco acima para editar. Marque quantos quiser; “Todas” deixa o bloco passar todo mundo.</p>
+      <div class="dim">${fichasHTML(noAberto, 'conta')}</div>`;
+  }
+
+  // ---------- tela 2, opção C: quadros ----------
+  function quadroHTML(d) {
+    const todas = sel[d].size === 0;
+    return `<div class="quadro-cab"><b>${DIMS[d].titulo}</b>
+        <button class="ficha todas" aria-pressed="${todas}" data-d="${d}" data-todas>Todas</button></div>
+      <ul>${DIMS[d].itens.map(i => `<li><label><input type="checkbox" ${sel[d].has(i) ? 'checked' : ''} data-d="${d}" data-i="${i}">${i}<small>${porItem(d, i)}</small></label></li>`).join('')}</ul>
+      <p class="todas-nota">${todas ? 'Nenhum marcado: vale para todas.' : 'Só os marcados.'}</p>`;
+  }
+
+  // ---------- lista de documentos (tela 1) ----------
+  const DOCS = [
+    { t: 'Manual do Coordenador Pedagógico 2027', c: 'PS.04.2.1', st: 'ras', p: 'Perfil <b>Gestão pedagógica e secretaria</b>', d: 'hoje' },
+    { t: 'Política de Gestão de Backups', c: 'PS.06.1.1', st: 'pub', p: 'Perfil <b>TI e Qualidade</b>', d: '02/12/2026' },
+    { t: 'Procedimento de Matrícula 2027', c: 'PS.02.1.4', st: 'pub', p: 'Secretaria · todos os cargos', d: '28/11/2026' },
+    { t: 'Código de Conduta', c: 'PG.01', st: 'ven', p: 'Perfil <b>Todos os colaboradores</b>', d: 'vence em 12 dias' },
+    { t: 'Formulário de Reembolso', c: 'FR.03.2', st: 'pub', p: 'Perfil <b>Todos os colaboradores</b>', d: '10/11/2026' },
+    { t: 'Plano de Manutenção Preventiva', c: 'PS.08.3', st: 'pub', p: 'Perfil <b>Manutenção da Zona Oeste</b>', d: '03/11/2026' },
+  ];
+  const NOME_ST = { pub: 'Publicado', ras: 'Rascunho', ven: 'Vencendo' };
+  document.querySelectorAll('[data-lista]').forEach(t => {
+    const n = +t.dataset.lista;
+    t.innerHTML = `<thead><tr><th>Documento</th><th>Situação</th><th>Quem vê</th><th>Atualizado</th></tr></thead><tbody>` +
+      DOCS.slice(0, n).map(d => `<tr><td><div class="doc-nome"><span class="ext">PDF</span><div><b>${d.t}</b><small>${d.c}</small></div></div></td>
+        <td><span class="selo ${d.st}">${NOME_ST[d.st]}</span></td><td class="col-publico publico">${d.p}</td><td class="col-data publico">${d.d}</td></tr>`).join('') + '</tbody>';
+  });
+
+  // ---------- anexar arquivo (real: escolhe e simula envio) ----------
+  const seletor = document.getElementById('seletor');
+  let alvoArquivo = null;
+  function mostrarArquivo(caixa, nome, bytes) {
+    const ext = (nome.split('.').pop() || '').slice(0, 4).toUpperCase();
+    const mb = (bytes / 1048576).toFixed(1).replace('.', ',');
+    caixa.innerHTML = `<div class="arquivo"><span class="ext">${ext}</span><b>${nome}</b><button title="Remover arquivo" aria-label="Remover arquivo">×</button>
+      <span class="progresso"><i></i></span><small data-st>Enviando… 0%</small></div>`;
+    const barra = caixa.querySelector('.progresso i'), st = caixa.querySelector('[data-st]');
+    let p = 0; const id = setInterval(() => {
+      p = Math.min(100, p + 9 + Math.random() * 14); barra.style.width = p + '%';
+      st.textContent = p < 100 ? `Enviando… ${Math.round(p)}%` : `${mb} MB · enviado`;
+      if (p >= 100) { clearInterval(id); barra.style.background = '#1a7f37'; }
+    }, 140);
+    caixa.querySelector('button').onclick = () => { clearInterval(id); caixa.innerHTML = ''; };
+  }
+  document.querySelectorAll('[data-soltar]').forEach(z => {
+    const caixa = z.parentElement.querySelector('[data-arquivo]');
+    z.tabIndex = 0; z.setAttribute('role', 'button');
+    z.onclick = () => { alvoArquivo = caixa; seletor.click(); };
+    z.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); z.click(); } };
+    z.ondragover = e => { e.preventDefault(); z.classList.add('sobre'); };
+    z.ondragleave = () => z.classList.remove('sobre');
+    z.ondrop = e => { e.preventDefault(); z.classList.remove('sobre'); const f = e.dataTransfer.files[0]; if (f) mostrarArquivo(caixa, f.name, f.size); };
+  });
+  seletor.onchange = () => { const f = seletor.files[0]; if (f && alvoArquivo) mostrarArquivo(alvoArquivo, f.name, f.size); seletor.value = ''; };
+  // Exemplo já anexado, para a tela não abrir vazia
+  document.querySelectorAll('[data-arquivo]').forEach(c => mostrarArquivo(c, 'manual-coordenador-2027.pdf', 2516582));
+
+  // ---------- passo a passo ----------
+  let passo = 2;
+  function desenharPassos() {
+    document.querySelectorAll('#passos li').forEach((li, i) => { li.className = i + 1 < passo ? 'feito' : i + 1 === passo ? 'atual' : ''; });
+    document.querySelectorAll('[data-passo]').forEach(p => p.hidden = +p.dataset.passo !== passo);
+    document.getElementById('voltarPasso').style.visibility = passo > 1 ? 'visible' : 'hidden';
+    document.getElementById('avancarPasso').textContent = passo === 4 ? 'Publicar' : 'Continuar →';
+  }
+  document.getElementById('voltarPasso').onclick = () => { passo = Math.max(1, passo - 1); desenharPassos(); };
+  document.getElementById('avancarPasso').onclick = () => { passo = Math.min(4, passo + 1); desenharPassos(); };
+
+  // ---------- desenhar a tela 2 ----------
+  function desenhar() {
+    const t = alcance(grupos);
+    document.querySelectorAll('[data-total]').forEach(e => e.textContent = fmt(t));
+    document.querySelectorAll('[data-total-grupo]').forEach(e => e.textContent = fmt(alcance([sel])));
+    document.getElementById('grupos').innerHTML = gruposHTML();
+    document.querySelectorAll('[data-dim]').forEach(e => e.innerHTML = fichasHTML(e.dataset.dim, 'conta'));
+    document.querySelectorAll('[data-venn]').forEach(e => { const d = e.dataset.venn; e.textContent = sel[d].size ? sel[d].size + ' escolhido' + (sel[d].size > 1 ? 's' : '') : 'todas'; });
+    document.querySelectorAll('[data-resultado]').forEach(e => e.innerHTML = resultadoHTML());
+    document.querySelectorAll('[data-quadro]').forEach(e => e.innerHTML = quadroHTML(e.dataset.quadro));
+    document.querySelectorAll('[data-regra]').forEach(e => e.innerHTML = textoRegra());
+    document.querySelectorAll('[data-alcance-texto]').forEach(e => e.innerHTML = `<b>${fmt(t)} pessoas</b> · ${textoRegra().replace('Vê quem', 'quem')}`);
+    document.getElementById('fluxo').innerHTML = fluxoHTML();
+    document.getElementById('editorNo').innerHTML = editorNoHTML();
+    document.getElementById('perfis').innerHTML = perfisHTML();
+    if (salvandoPerfil) document.getElementById('nomePerfil').focus();
+  }
+  document.addEventListener('click', e => {
+    const abrir = e.target.closest('[data-abrir]');
+    if (abrir) { aberto = aberto === abrir.dataset.abrir ? null : abrir.dataset.abrir; desenhar(); return; }
+    const f = e.target.closest('[data-d]');
+    if (f && f.tagName === 'BUTTON') {
+      const d = f.dataset.d;
+      if ('todas' in f.dataset) sel[d].clear(); else sel[d].has(f.dataset.i) ? sel[d].delete(f.dataset.i) : sel[d].add(f.dataset.i);
+      if (sel[d].size === DIMS[d].itens.length) sel[d].clear();
+      desenhar(); return;
+    }
+    const perfil = e.target.closest('[data-perfil]');
+    if (perfil) {
+      const p = PERFIS[+perfil.dataset.perfil];
+      ['unidades', 'setores', 'cargos'].forEach(d => sel[d] = new Set(p[d]));
+      sel.base = p; salvandoPerfil = confirmandoEdicao = false; desenhar(); return;
+    }
+    if (e.target.closest('[data-salvar-perfil]')) { salvandoPerfil = true; confirmandoEdicao = false; desenhar(); return; }
+    if (e.target.closest('[data-cancelar-perfil]')) { salvandoPerfil = false; desenhar(); return; }
+    if (e.target.closest('[data-atualizar-perfil]')) { confirmandoEdicao = true; salvandoPerfil = false; desenhar(); return; }
+    if (e.target.closest('[data-cancelar-atualizacao]')) { confirmandoEdicao = false; desenhar(); return; }
+    if (e.target.closest('[data-confirmar-atualizacao]')) {
+      ['unidades', 'setores', 'cargos'].forEach(d => sel.base[d] = [...sel[d]]);
+      confirmandoEdicao = false; desenhar(); return;
+    }
+    if (e.target.closest('[data-confirmar-perfil]')) {
+      const campo = document.getElementById('nomePerfil'), nome = campo.value.trim();
+      // Nome repetido é bloqueado, ignorando maiúsculas, acentos e espaços extras
+      const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+      const igual = PERFIS.find(p => norm(p.nome) === norm(nome));
+      if (!nome || igual) {
+        campo.setCustomValidity(igual ? `Já existe o perfil “${igual.nome}”.` : 'Dê um nome ao perfil.');
+        campo.reportValidity(); campo.oninput = () => campo.setCustomValidity(''); return;
+      }
+      const novo = { nome, usos: 1, unidades: [...sel.unidades], setores: [...sel.setores], cargos: [...sel.cargos] };
+      PERFIS.unshift(novo); sel.base = novo;
+      salvandoPerfil = false; desenhar(); return;
+    }
+    const gr = e.target.closest('[data-grupo]');
+    if (gr) { sel = grupos[+gr.dataset.grupo]; salvandoPerfil = confirmandoEdicao = false; desenhar(); return; }
+    const tira = e.target.closest('[data-tira-grupo]');
+    if (tira) { grupos.splice(+tira.dataset.tiraGrupo, 1); if (!grupos.includes(sel)) sel = grupos[0]; desenhar(); return; }
+    if (e.target.closest('[data-mais-grupo]')) {
+      // Grupo novo já vem com um exemplo (o Financeiro inteiro) para o mockup
+      grupos.push(novoGrupo([], ['Financeiro'], [])); sel = grupos.at(-1);
+      salvandoPerfil = confirmandoEdicao = false; desenhar(); return;
+    }
+    const no = e.target.closest('[data-no]');
+    if (no) { noAberto = no.dataset.no; desenhar(); return; }
+    const ir = e.target.closest('[data-ir]');
+    if (ir) { estado.tela = ir.dataset.ir; aplicar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+  document.addEventListener('input', e => {
+    if (!e.target.matches('.busca')) return;
+    const termo = e.target.value.toLowerCase();
+    e.target.closest('.galho').querySelectorAll('[data-i]').forEach(b => b.hidden = !b.dataset.i.toLowerCase().includes(termo));
+  });
+  document.addEventListener('change', e => {
+    if (e.target.matches('input[type=checkbox][data-d]')) {
+      const { d, i } = e.target.dataset; e.target.checked ? sel[d].add(i) : sel[d].delete(i);
+      if (sel[d].size === DIMS[d].itens.length) sel[d].clear();
+      desenhar();
+    }
+    if (e.target.matches('[data-ver-como]')) { verComo = +e.target.value; desenhar(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.id === 'nomePerfil' && e.key === 'Enter') document.querySelector('[data-confirmar-perfil]').click();
+    if (e.target.id === 'nomePerfil' && e.key === 'Escape') document.querySelector('[data-cancelar-perfil]').click();
+  });
+
+  // ---------- barra de controle ----------
+  const TEXTOS = {
+    subir: {
+      pergunta: 'Subir documento',
+      contexto: 'É onde o administrador anexa o arquivo e preenche título, código e validade. Experimente arrastar um arquivo de verdade para a área tracejada.',
+      opcoes: {
+        a: ['Tudo numa página', 'Arquivo de um lado, informações do outro, últimos documentos embaixo. Rápido para quem já sabe o que fazer.'],
+        b: ['Passo a passo', 'Uma pergunta por vez: arquivo, informações, quem pode ver, revisar. Mais lento, mas difícil de errar.'],
+        c: ['Biblioteca', 'A lista de todos os documentos é a tela principal; subir um novo fica num painel ao lado.'],
+      },
+    },
+    ver: {
+      pergunta: 'Quem pode ver',
+      contexto: 'O público combina unidade, setor e cargo: a pessoa precisa bater nas três escolhas. Clique nas opções para ver o número de pessoas mudar e use “Conferir uma pessoa”.',
+      opcoes: {
+        a: ['Conjuntos', 'Três círculos: unidades, setores e cargos. Quem fica no meio dos três vê o documento.'],
+        b: ['Blocos ligados', 'No estilo das automações de WhatsApp: cada bloco é um filtro e mostra quantas pessoas sobram depois dele.'],
+        c: ['Quadros', 'Três listas para marcar, lado a lado, com o resumo à direita. O mais direto quando houver muitas opções.'],
+      },
+    },
+  };
+  // Escolha de cada tela fica guardada, para trocar de tela sem perder a letra marcada
+  const escolha = { subir: null, ver: null };
+  const params = new URLSearchParams(location.search);
+  const estado = { tela: params.get('tela') || 'subir', opcao: params.get('opcao') || 'a', aparelho: params.get('aparelho') || 'pc' };
+  function aplicar() {
+    estado.opcao = estado.tela === 'subir' ? 'a' : 'b';
+    document.querySelectorAll('[data-tela]').forEach(s => {
+      s.hidden = s.dataset.tela !== estado.tela || (s.dataset.op && s.dataset.op !== estado.opcao);
+    });
+    document.querySelectorAll('#ctlTela button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === estado.tela));
+    document.querySelectorAll('#ctlOpcao button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === estado.opcao));
+    document.querySelectorAll('#ctlAparelho button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === estado.aparelho));
+    document.querySelectorAll('.abas button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === estado.tela));
+    document.getElementById('frame').classList.toggle('celular', estado.aparelho === 'cel');
+    const tx = TEXTOS[estado.tela];
+    document.getElementById('pergunta').textContent = tx.pergunta;
+    document.getElementById('contexto').textContent = tx.contexto;
+    document.getElementById('opcoes').innerHTML = Object.entries(tx.opcoes).map(([k, [titulo, texto]]) =>
+      `<button type="button" class="opcao" data-opcao="${k}" aria-pressed="${k === estado.opcao}">
+        <span class="opcao-letra">${k.toUpperCase()}</span><strong>${titulo}</strong><span>${texto}</span></button>`).join('');
+    const marca = t => escolha[t] ? `<b>${escolha[t].toUpperCase()}</b>` : '—';
+    document.getElementById('decisao').innerHTML =
+      `<span>Escolheu? É só me dizer a letra de cada tela.</span>
+       <span class="marca">Tela 1: ${marca('subir')}</span><span class="marca">Tela 2: ${marca('ver')}</span>
+       <button class="btn btn-sec" id="marcar" style="padding:7px 14px">Gostei desta (${estado.opcao.toUpperCase()})</button>`;
+    document.querySelectorAll('#opcoes .opcao').forEach(b => b.onclick = () => { estado.opcao = b.dataset.opcao; aplicar(); });
+    document.getElementById('marcar').onclick = () => { escolha[estado.tela] = estado.opcao; aplicar(); };
+    history.replaceState(null, '', `?tela=${estado.tela}&opcao=${estado.opcao}&aparelho=${estado.aparelho}`);
+  }
+  document.querySelectorAll('#ctlTela button, .abas button').forEach(b => b.onclick = () => { estado.tela = b.dataset.v; aplicar(); });
+  document.querySelectorAll('#ctlOpcao button').forEach(b => b.onclick = () => { estado.opcao = b.dataset.v; aplicar(); });
+  document.querySelectorAll('#ctlAparelho button').forEach(b => b.onclick = () => { estado.aparelho = b.dataset.v; aplicar(); });
+
+  desenharPassos(); desenhar(); aplicar();
+</script>
+</body>
+</html>
