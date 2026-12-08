@@ -29,7 +29,6 @@ const UploadGPT = () => {
             formData.append('comprovantes', file);
         }
 
-        console.log("ano", ano);
 
 
         // Axios.post("https://httpbin.org/anything", formData)

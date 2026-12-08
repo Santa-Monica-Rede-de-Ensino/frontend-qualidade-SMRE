@@ -27,7 +27,6 @@ const UploadGPTFotos = () => {
             formData.append('fotos', file);
         }
 
-        console.log("ano", ano);
 
 
         // Axios.post("https://httpbin.org/anything", formData)

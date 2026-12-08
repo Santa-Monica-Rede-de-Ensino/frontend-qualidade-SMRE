@@ -31,7 +31,7 @@ export const AuthProvider = ({ children }) => {
         try {
             response = await createSession(cpf, password);
         } catch (error) {
-            console.error("login error:", error);
+            console.error("login error:", error.message);
             toast.error("Não foi possível conectar ao servidor. Verifique sua conexão.");
             return;
         }
@@ -57,7 +57,6 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = () => {
-        console.log("logout");
         localStorage.removeItem("user");
         localStorage.removeItem("token");
         api.defaults.headers.Authorization = null;

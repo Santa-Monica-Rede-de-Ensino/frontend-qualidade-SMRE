@@ -168,7 +168,6 @@ const EditarPessoa = () => {
 
 
         function handleShow2(i, nid) {
-            console.log("X", i)
             setShow(true);
             setValue("id", nid);
             setValue("endereco", endereco[i].endereco);
@@ -223,15 +222,8 @@ const EditarPessoa = () => {
 
     };
 
-    console.log("Pessoa", pessoa);
-    console.log("Telefone", telefone);
-    console.log("Email", email);
-    console.log("Endereco", endereco);
 
 
-    console.log("Telefone L", telefone.length);
-    console.log("Email L", email.length);
-    console.log("Endereco L", endereco.length);
 
 
 
@@ -251,14 +243,11 @@ const EditarPessoa = () => {
             "tipo": 1,
         }
 
-        console.log("KCT RUSSO", dados_endereco);
 
         try {
             const resultado = await atualiza_endereco(form.id.value, dados_endereco);
-            console.log('atualiza resultado: ', resultado)
             navigate(0);
         } catch (error) {
-            console.log("error=", error);
             alert("ERRO!");
         };
 
@@ -291,9 +280,7 @@ const EditarPessoa = () => {
 
             try {
                 const resultado = await atualiza_pessoa(pessoa_id, dados_pessoa);
-                console.log('atualiza resultado: ', resultado)
             } catch (error) {
-                console.log("error=", error);
                 alert("ERRO!");
             };
         };
@@ -312,7 +299,6 @@ const EditarPessoa = () => {
 
         try {
             const kct = await grava_telefone(dados_telefone);
-            console.log("kct", kct);
         } catch (error) {
 
             alert("ERRO TELEFONE!");
@@ -335,7 +321,6 @@ const EditarPessoa = () => {
 
         try {
             const kct = await grava_email(dados_email);
-            console.log("kct", kct);
         } catch (error) {
 
             alert("ERRO EMAIL!");

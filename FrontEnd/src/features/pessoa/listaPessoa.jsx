@@ -73,7 +73,6 @@ const ListaPessoa = () => {
         return <div> ACESSO NEGADO !!</div>;
     }
 
-    console.log("pessoa: ", pessoa);
 
     function createitem(item) {
         return (

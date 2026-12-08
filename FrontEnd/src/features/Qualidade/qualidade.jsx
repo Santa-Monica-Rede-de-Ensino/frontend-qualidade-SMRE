@@ -533,7 +533,6 @@ const Qualidade = () => {
                 const resultado = await busca_foto(funcionario[0].cpf);
                 setFoto(resultado.data);
             } catch (error) {
-                console.log(error);
             }
         })();
     }, []);

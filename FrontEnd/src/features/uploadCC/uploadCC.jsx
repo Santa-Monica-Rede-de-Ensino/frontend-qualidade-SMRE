@@ -28,7 +28,6 @@ const UploadCC = () => {
                     'Content-Type': 'multipart/form-data'
                 }
             });
-            console.log("XXX=", res);
             if (res.statusText === 'OK') {
                 toast.success("Arquivo de dados carregado com sucesso!");
                 //alert('Arquivo de dados carregado com sucesso!');
@@ -36,7 +35,6 @@ const UploadCC = () => {
                 toast.error('Erro ao enviar o arquivo!');
 
             }
-            console.log(res.data);
         } catch (err) {
             console.error(err);
             toast.error('Erro ao enviar o arquivo');
