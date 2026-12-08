@@ -546,7 +546,7 @@
 <script>
   // ---------- dados de exemplo ----------
   const DIMS = {
-    unidades: { titulo: 'Unidades', singular: 'unidade', itens: ['Central Administrativa', 'Barra da Tijuca', 'Campo Grande', 'Nova Iguaçu', 'Madureira', 'Bangu'] },
+    unidades: { titulo: 'Unidades', singular: 'unidade', itens: ['Central Administrativa', 'Barra', 'Campo Grande', 'Nova Iguaçu', 'Madureira'] },
     setores:  { titulo: 'Setores',  singular: 'setor',   itens: ['Pedagógico', 'Secretaria', 'Financeiro', 'CSC - Qualidade', 'TI', 'Manutenção'] },
     cargos:   { titulo: 'Cargos',   singular: 'cargo',   itens: ['Professor', 'Coordenador', 'Diretor', 'Analista', 'Assistente', 'Auxiliar'] },
   };
@@ -565,13 +565,13 @@
         : s === 'TI' ? (c === 'Analista' ? 5 : c === 'Auxiliar' ? 2 : 0)
         : s === 'Financeiro' ? n * 4 : n;
     }
-    const peso = { 'Barra da Tijuca': 1.2, 'Campo Grande': 1.4, 'Nova Iguaçu': 1.1, 'Madureira': .9, 'Bangu': .8, 'Central Administrativa': 1 }[u];
+    const peso = { 'Barra': 1.2, 'Campo Grande': 1.4, 'Nova Iguaçu': 1.1, 'Madureira': .9, 'Central Administrativa': 1 }[u];
     return Math.round(n * peso);
   }
   const PESSOAS = [
     { nome: 'Leozinho Parente', u: 'Central Administrativa', s: 'CSC - Qualidade', c: 'Analista' },
     { nome: 'Ana Ribeiro', u: 'Campo Grande', s: 'Pedagógico', c: 'Coordenador' },
-    { nome: 'Carlos Menezes', u: 'Barra da Tijuca', s: 'Pedagógico', c: 'Professor' },
+    { nome: 'Carlos Menezes', u: 'Barra', s: 'Pedagógico', c: 'Professor' },
     { nome: 'Juliana Prado', u: 'Nova Iguaçu', s: 'Pedagógico', c: 'Diretor' },
     { nome: 'Marcos Tavares', u: 'Madureira', s: 'Secretaria', c: 'Coordenador' },
   ];
@@ -664,7 +664,7 @@
     { nome: 'Todos os colaboradores', usos: 23, unidades: [], setores: [], cargos: [] },
     { nome: 'Professores', usos: 12, unidades: [], setores: ['Pedagógico'], cargos: ['Professor'] },
     { nome: 'TI e Qualidade', usos: 4, unidades: ['Central Administrativa'], setores: ['TI', 'CSC - Qualidade'], cargos: [] },
-    { nome: 'Manutenção da Zona Oeste', usos: 2, unidades: ['Campo Grande', 'Bangu'], setores: ['Manutenção'], cargos: [] },
+    { nome: 'Manutenção da Zona Oeste', usos: 2, unidades: ['Campo Grande', 'Barra'], setores: ['Manutenção'], cargos: [] },
   ];
   grupos[0].base = PERFIS[0];
   let salvandoPerfil = false;
