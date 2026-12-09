@@ -353,6 +353,17 @@
   .fluxo .adicionar:not(.pronto):hover { filter: brightness(1.08); }
   .opc[aria-pressed="true"] { background: var(--cor); }
   .fluxo .grande { color: var(--c-fim); }
+
+  /* menos peso: "Pronto" centralizado e opção marcada só com contorno, nome na cor e um ✓ pequeno */
+  .fluxo .adicionar.pronto { justify-self: center; width: auto; min-height: 38px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--laranja); color: #fff; font-size: .92rem; box-shadow: 0 4px 12px rgba(245,130,31,.35); }
+  .fluxo .adicionar.pronto::before { content: "✓ "; }
+  .fluxo .adicionar.pronto:hover { filter: brightness(1.06); }
+  .opc { position: relative; transition: box-shadow .15s; }
+  .opc[aria-pressed="true"] { background: #fff; color: var(--texto); box-shadow: 0 0 0 2px var(--cor), 0 6px 16px rgba(0,40,80,.12); }
+  .opc[aria-pressed="true"] .opc-nome { color: var(--cor); padding-right: 30px; }
+  .opc[aria-pressed="true"] .opc-nome::after { content: "✓"; position: absolute; top: 13px; right: 9px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--cor); color: #fff; font-size: .62rem; font-weight: 900; line-height: 1; }
+  .opc[aria-pressed="true"] .opc-conta { color: var(--texto-suave); }
+  .opc[aria-pressed="true"] .opc-conta b { color: var(--texto); }
 </style>
 </head>
 <body data-cor="a">
