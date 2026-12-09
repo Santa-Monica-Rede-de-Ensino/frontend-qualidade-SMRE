@@ -1,0 +1,11 @@
+[Unit]
+Description=Portal do Colaborador - sincronizar catalogo de referencias
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/MeusTestes/Backends/portalColaborador
+ExecStart=/bin/bash -lc 'npm run referencias:sync'
+StandardOutput=journal
+StandardError=journal

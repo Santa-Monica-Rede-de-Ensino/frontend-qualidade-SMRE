@@ -1,0 +1,2735 @@
+openapi: 3.1.0
+info:
+  title: Portal do Colaborador — API
+  version: 0.1.0
+  description: |
+    API do Portal do Colaborador.
+
+    ## Comece aqui
+
+    Ordem de teste. **O `token` vem no e-mail, não na resposta da API.**
+
+    1. `POST /auth/primeiro-acesso` com `{ "cpf": "..." }` → `202` genérico.
+    2. Abra o e-mail e copie o `token` da URL `.../primeiro-acesso?token=...`.
+    3. `POST /auth/primeiro-acesso/senha` com `{ "token": "...", "senha": "..." }` → `201`.
+    4. `POST /auth/login` com `{ "cpf": "...", "senha": "..." }` → copie `accessToken`.
+    5. Envie `Authorization: Bearer <accessToken>` nas rotas protegidas.
+    6. `GET /colaborador/vinculos` → descubra a `empresa` (Filial).
+    7. `POST /colaborador/filial` com `{ "empresa": "..." }` → use o `accessToken` **novo**.
+    8. `GET /colaborador/dados-funcionais`.
+
+    ```bash
+    # 4. login (grava o cookie refresh_token em cookies.txt)
+    curl -i -c cookies.txt -X POST http://localhost:3000/api/v1/auth/login \
+      -H 'Content-Type: application/json' \
+      -d '{"cpf":"12345678901","senha":"uma-senha-bem-longa"}'
+
+    # 5-6. Bearer
+    curl -b cookies.txt http://localhost:3000/api/v1/colaborador/vinculos \
+      -H 'Authorization: Bearer <accessToken>'
+
+    # 7. escolher Filial
+    curl -b cookies.txt -X POST http://localhost:3000/api/v1/colaborador/filial \
+      -H 'Authorization: Bearer <accessToken>' -H 'Content-Type: application/json' \
+      -d '{"empresa":"1"}'
+    ```
+
+    **Links de senha** (primeiro acesso e recuperação): uso único, expiram em
+    `ACCESS_LINK_TTL_MINUTES` (padrão 30 min). Pedir um novo link invalida o anterior não usado.
+    Token inválido, expirado ou já usado → `400 LINK_INVALIDO`.
+
+    **Autenticação**: envie `Authorization: Bearer <accessToken>` nas rotas protegidas.
+    O access token vive 15 minutos. O refresh token é um cookie `httpOnly` (`refresh_token`),
+    gravado no login e rotacionado a cada `POST /auth/refresh`.
+
+    **Fluxo de sessão**
+
+    1. `POST /auth/primeiro-acesso` (público) envia o link de uso único ao e-mail do Alterdata.
+    2. `POST /auth/primeiro-acesso/senha` define a senha pelo token do link.
+    3. `POST /auth/login` devolve o access token e grava o cookie de refresh.
+    4. `POST /auth/refresh` emite novo access token; `POST /auth/logout` encerra a sessão.
+
+    **Mapa dos recursos**
+
+    | Grupo | Para quê | Exige |
+    | --- | --- | --- |
+    | Health | Estado da API e do banco | Público |
+    | Auth | Primeiro acesso, recuperação, login, refresh, logout | Público (rate limit no login) |
+    | Colaborador | Vínculos, escolha de Filial, dados funcionais | Bearer |
+    | Papéis / Permissões / Regras / Referências | RBAC, Regras Funcionais e catálogo | Permissão `papeis` / `permissoes` |
+    | Usuários / Concessões | Administração, bloqueios e LGPD | Permissão `usuarios` |
+    | Documentos | Publicação, versões e download por Filial + Departamento | `documentos` para listar/baixar; Papel Administrativo para publicar/versões/histórico |
+    | Auditoria | Consulta de eventos append-only | Permissão `auditoria` |
+
+    **Permissões**: a autorização acontece no servidor. Sem a Permissão exigida, retorna
+    `403 SEM_PERMISSAO`. As Permissões efetivas somam Concessões MANUAL (globais) e
+    AUTOMATICA da Filial da sessão.
+
+    **Escopo por Filial**: rotas de Colaborador e Documentos dependem da Filial escolhida em
+    `POST /colaborador/filial`, que vai no access token. Sem ela: `409 FILIAL_NAO_ESCOLHIDA`.
+
+    **Refresh e Filial**: o `POST /auth/refresh` reutiliza a Filial gravada no refresh token
+    se ela ainda for um Vínculo ativo do CPF. Se o Vínculo sumiu, o novo access token volta
+    sem Filial (`null`) e é preciso chamar `POST /colaborador/filial` de novo.
+
+    **Paginação**: `page` (>= 1) e `perPage` (1..100).
+
+    **Erros**: envelope único `{ "error": { "code", "message", "details" } }`.
+    Todos os códigos estão na tabela [Códigos de erro](#códigos-de-erro).
+
+    **Dados sensíveis**: CPF sempre mascarado nas respostas administrativas; senha e token nunca retornam.
+
+    ## Códigos de erro
+
+    | HTTP | Código | Quando ocorre |
+    | --- | --- | --- |
+    | 400 | `ARQUIVO_MUITO_GRANDE` | Upload acima de 20 MB. |
+    | 400 | `ARQUIVO_OBRIGATORIO` | Campo `arquivo` ausente no multipart. |
+    | 400 | `ARQUIVO_VAZIO` | Arquivo enviado sem conteúdo. |
+    | 400 | `CPF_INVALIDO` | CPF fora do formato esperado. |
+    | 400 | `DADOS_INVALIDOS` | Falha de validação do corpo. |
+    | 400 | `FILTRO_INVALIDO` | Filtro de auditoria inválido (ex.: data). |
+    | 400 | `INVALID_JSON` | Corpo da requisição mal formado. |
+    | 400 | `LINK_INVALIDO` | Token de e-mail inválido, expirado ou já usado. |
+    | 400 | `NAO_PODE_APAGAR_SE` | Tentativa de apagar o próprio Usuario. |
+    | 400 | `NOME_INVALIDO` | Nome de Papel/Permissão inválido. |
+    | 400 | `PAPEIS_INVALIDOS` | Lista de Papéis inválida. |
+    | 400 | `PAPEL_NAO_ENCONTRADO` | Papel referenciado não existe (Regra/Concessão). |
+    | 400 | `PERMISSAO_DESCONHECIDA` | Permissão inexistente ao montar um Papel. |
+    | 400 | `REGRA_INVALIDA` | Regra Funcional inválida. |
+    | 400 | `SENHA_FRACA` | Senha curta ou comum. |
+    | 400 | `UPLOAD_INVALIDO` | Arquivo ilegível no multipart. |
+    | 401 | `CREDENCIAIS_INVALIDAS` | CPF ou senha errados. |
+    | 401 | `NAO_AUTENTICADO` | Bearer ausente/inválido. |
+    | 401 | `SESSAO_INVALIDA` | Refresh inválido/expirado ou sessão revogada. |
+    | 403 | `ACESSO_ENCERRADO` | CPF sem Vínculo ativo no Alterdata. |
+    | 403 | `DOCUMENTO_NEGADO` | Documento de outra Filial/Departamento. |
+    | 403 | `FILIAL_NAO_VINCULADA` | `empresa` não é Vínculo ativo do CPF. |
+    | 403 | `SEM_PERMISSAO` | Falta a Permissão ou o Papel Administrativo. |
+    | 404 | `CARGO_NAO_ENCONTRADO` | Cargo inexistente. |
+    | 404 | `CONCESSAO_NAO_ENCONTRADA` | Concessão manual inexistente. |
+    | 404 | `DEPARTAMENTO_NAO_ENCONTRADO` | Departamento inexistente. |
+    | 404 | `DOCUMENTO_NAO_ENCONTRADO` | Documento inexistente. |
+    | 404 | `NAO_ENCONTRADO` | Rota ou recurso inexistente. |
+    | 404 | `PAPEL_NAO_ENCONTRADO` | Papel inexistente. |
+    | 404 | `PERMISSAO_NAO_ENCONTRADA` | Permissão inexistente. |
+    | 404 | `REGRA_NAO_ENCONTRADA` | Regra Funcional inexistente. |
+    | 404 | `USUARIO_NAO_ENCONTRADO` | Usuario inexistente. |
+    | 409 | `CONCESSAO_JA_EXISTE` | Concessão manual duplicada. |
+    | 409 | `FILIAL_NAO_ESCOLHIDA` | Sessão sem Filial escolhida. |
+    | 409 | `PAPEL_JA_EXISTE` | Nome de Papel duplicado. |
+    | 409 | `PERMISSAO_JA_EXISTE` | Nome de Permissão duplicado. |
+    | 409 | `SENHA_JA_DEFINIDA` | Primeiro acesso já concluído. |
+    | 429 | `MUITAS_TENTATIVAS` | Rate limit de login por CPF. |
+    | 500 | `INTERNAL_ERROR` | Erro inesperado no servidor. |
+    | 503 | `ALTERDATA_UNAVAILABLE` | Alterdata indisponível. |
+    | 503 | `EMAIL_ENVIO_FALHOU` | Falha ao enviar e-mail. |
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Ambiente local (ajuste host/porta conforme o deploy)
+tags:
+  - name: Health
+    description: 'Estado da API e do banco do Portal. Use para liveness/readiness.'
+  - name: Auth
+    description: 'Primeiro acesso, recuperação de senha, login, refresh e logout. Rotas públicas; o login aplica rate limit por CPF.'
+  - name: Colaborador
+    description: 'Vínculos, escolha de Filial e dados funcionais do próprio colaborador (Bearer, sem Permissão administrativa).'
+  - name: Papéis
+    description: 'CRUD de Papéis e composição de Permissões. Exige Permissão `papeis`; o Papel Administrativo é protegido.'
+  - name: Permissões
+    description: 'CRUD de Permissões. Exige Permissão `permissoes`; as seis Permissões dos recursos iniciais são protegidas.'
+  - name: Regras
+    description: 'Regras Funcionais Departamento canônico + Cargo → Papéis. Exige Permissão `papeis`; nunca concede o Papel Administrativo.'
+  - name: Referências
+    description: 'Catálogo canônico para dropdowns. `GET /referencias` é o agregado (departamentos + cargos + filiais); `/departamentos`, `/cargos` e `/filiais` são atalhos equivalentes. Exige Permissão `papeis`.'
+  - name: Usuários
+    description: 'Administração de Usuarios, bloqueios e exclusão LGPD. Exige Permissão `usuarios`; CPF sempre mascarado.'
+  - name: Concessões
+    description: 'Concessões MANUAL (globais) e AUTOMATICA (por Filial) de Papéis a Usuario. Exige Permissão `usuarios`.'
+  - name: Documentos
+    description: 'Publicação, versões e download por Filial + Departamento. **Permissão `documentos`**: listar e baixar. **Papel Administrativo**: publicar, nova versão e histórico (não exige `documentos`). Download ainda exige Vínculo na mesma Filial/Departamento.'
+  - name: Auditoria
+    description: 'Consulta paginada de eventos append-only. Exige Permissão `auditoria`; retenção de 12 meses.'
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: health
+      summary: Estado da API e do banco
+      description: |
+        **O que faz:** Verifica se a API está no ar e se o Postgres do Portal responde.
+
+        **Quem pode chamar:** Pública.
+
+        **Efeitos:** Nenhum; não grava auditoria e não toca em dados.
+
+        **Observações:** Retorna `503` quando o banco está fora; use como liveness/readiness.
+      security: []
+      responses:
+        '200':
+          description: API e banco operacionais
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  database: { type: string, example: up }
+              example: { status: ok, database: up }
+        '503':
+          $ref: '#/components/responses/Erro503'
+
+  /auth/primeiro-acesso:
+    post:
+      tags: [Auth]
+      operationId: solicitarPrimeiroAcesso
+      summary: Envia link de uso único ao e-mail do Alterdata
+      description: |
+        **O que faz:** Solicita o link de primeiro acesso para o e-mail cadastrado no Alterdata.
+
+        **Quem pode chamar:** Pública.
+
+        **Efeitos:** Gera link de uso único, envia e-mail e audita (`primeiro_acesso_solicitado`, `primeiro_acesso_ignorado`, `primeiro_acesso_bloqueado`).
+
+        **Observações:** A resposta é sempre genérica para não revelar se o CPF existe. E-mail ausente, inválido ou compartilhado não recebe link. O link expira em `ACCESS_LINK_TTL_MINUTES` (padrão 30) e aponta para `APP_BASE_URL`. Sem Alterdata/e-mail: `503`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cpf]
+              properties:
+                cpf: { type: string, example: '12345678901' }
+      responses:
+        '202':
+          description: Resposta sempre genérica (não revela se o CPF existe ou o motivo do bloqueio)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensagem' }
+              example:
+                message: Se os dados estiverem corretos, enviaremos um link de acesso ao e-mail cadastrado.
+        '503':
+          $ref: '#/components/responses/Erro503'
+
+  /auth/primeiro-acesso/senha:
+    post:
+      tags: [Auth]
+      operationId: definirSenhaPrimeiroAcesso
+      summary: Define a senha a partir do link de primeiro acesso
+      description: |
+        **O que faz:** Consome o token do link de primeiro acesso e grava a senha do Usuario.
+
+        **Quem pode chamar:** Pública (basta o token do e-mail).
+
+        **Efeitos:** Cria a senha e audita `senha_definida`. O token é de uso único.
+
+        **Observações:** Mínimo de 10 caracteres e bloqueio de senhas comuns. O link é de uso único e expira em `ACCESS_LINK_TTL_MINUTES` (padrão 30 min); pedir novo link invalida o anterior não usado. Token inválido/expirado/já usado: `400 LINK_INVALIDO`. Se a senha já existe: `409 SENHA_JA_DEFINIDA` (usar recuperação).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, senha]
+              properties:
+                token: { type: string, description: Token recebido por e-mail }
+                senha: { type: string, minLength: 10, example: 'uma-senha-bem-longa' }
+      responses:
+        '201':
+          description: Senha definida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensagem' }
+              example: { message: Senha definida. Faça login. }
+        '400':
+          description: Token inválido/expirado/já usado ou senha fraca
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              examples:
+                link:
+                  value:
+                    error:
+                      code: LINK_INVALIDO
+                      message: Link inválido ou expirado.
+                      details: []
+                senha:
+                  value:
+                    error:
+                      code: SENHA_FRACA
+                      message: A senha não atende à política mínima.
+                      details: ['Mínimo de 10 caracteres']
+        '409':
+          description: Senha já definida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: SENHA_JA_DEFINIDA
+                  message: A senha já foi definida. Use a recuperação de senha.
+                  details: []
+
+  /auth/recuperacao:
+    post:
+      tags: [Auth]
+      operationId: solicitarRecuperacao
+      summary: Envia link de redefinição de senha
+      description: |
+        **O que faz:** Envia link de recuperação para quem já concluiu o primeiro acesso.
+
+        **Quem pode chamar:** Pública.
+
+        **Efeitos:** Gera link de uso único, envia e-mail e audita (`recuperacao_solicitada`, `recuperacao_ignorada`, `recuperacao_bloqueada`).
+
+        **Observações:** Resposta sempre genérica. O link expira em `ACCESS_LINK_TTL_MINUTES`. Sem Alterdata/e-mail: `503`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cpf]
+              properties:
+                cpf: { type: string, example: '12345678901' }
+      responses:
+        '202':
+          description: Resposta sempre genérica
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensagem' }
+              example:
+                message: Se os dados estiverem corretos, enviaremos um link de acesso ao e-mail cadastrado.
+        '503':
+          $ref: '#/components/responses/Erro503'
+
+  /auth/recuperacao/senha:
+    post:
+      tags: [Auth]
+      operationId: redefinirSenha
+      summary: Redefine a senha e derruba as sessões anteriores
+      description: |
+        **O que faz:** Consome o token de recuperação, grava a nova senha e invalida sessões antigas.
+
+        **Quem pode chamar:** Pública (token do e-mail).
+
+        **Efeitos:** Incrementa `session_version` (refresh antigos deixam de valer) e audita `senha_redefinida`.
+
+        **Observações:** Mínimo de 10 caracteres. O link é de uso único e expira em `ACCESS_LINK_TTL_MINUTES` (padrão 30 min); pedir novo link invalida o anterior não usado. Token inválido/expirado/já usado: `400 LINK_INVALIDO`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, senha]
+              properties:
+                token: { type: string }
+                senha: { type: string, minLength: 10, example: 'outra-senha-bem-longa' }
+      responses:
+        '200':
+          description: Senha redefinida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensagem' }
+              example: { message: Senha redefinida. Faça login. }
+        '400':
+          description: Token inválido/expirado/já usado ou senha fraca
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              examples:
+                link:
+                  value:
+                    error:
+                      code: LINK_INVALIDO
+                      message: Link inválido ou expirado.
+                      details: []
+                senha:
+                  value:
+                    error:
+                      code: SENHA_FRACA
+                      message: A senha não atende à política mínima.
+                      details: ['Mínimo de 10 caracteres']
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Autentica por CPF e senha
+      description: |
+        **O que faz:** Autentica o colaborador e inicia a sessão.
+
+        **Quem pode chamar:** Pública.
+
+        **Efeitos:** Devolve `accessToken` (15 min), grava o cookie `refresh_token` (httpOnly, `Path=/api/v1`) e recalcula as Concessões automáticas dos Vínculos. Audita `login_sucesso`/`login_falha`.
+
+        **Observações:** Mensagem idêntica para CPF inexistente e senha errada. Cinco falhas em 15 minutos bloqueiam o CPF (`429 MUITAS_TENTATIVAS`), mesmo com senha correta. CPF sem vínculo ativo: `403 ACESSO_ENCERRADO` e sessões revogadas.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cpf, senha]
+              properties:
+                cpf: { type: string, example: '12345678901' }
+                senha: { type: string, example: 'uma-senha-bem-longa' }
+      responses:
+        '200':
+          description: Login válido. Grava o cookie `refresh_token` (httpOnly, Path=/api/v1).
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              description: 'refresh_token=<opaco>; HttpOnly; Path=/api/v1; SameSite=Lax'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+              example:
+                accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                tokenType: Bearer
+                expiresIn: 900
+        '401':
+          description: Credenciais inválidas (mensagem idêntica para CPF inexistente e senha errada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: CREDENCIAIS_INVALIDAS
+                  message: CPF ou senha inválidos.
+                  details: []
+        '429':
+          $ref: '#/components/responses/Erro429'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refresh
+      summary: Rotaciona o refresh token e emite novo access token
+      description: |
+        **O que faz:** Troca o refresh token do cookie por um novo par (refresh rotacionado + access token).
+
+        **Quem pode chamar:** Dono do cookie `refresh_token`.
+
+        **Efeitos:** Revoga o refresh atual, grava um novo cookie e emite novo access token.
+
+        **Observações:** Revalida se o Usuario continua ativo/bloqueado e se `session_version` mudou. Reutiliza a Filial gravada no refresh token se ainda for um Vínculo ativo; se o Vínculo sumiu, o novo access token volta sem Filial (`null`). Cookie inválido/expirado: `401 SESSAO_INVALIDA`, com o cookie limpo.
+      security: []
+      parameters:
+        - name: refresh_token
+          in: cookie
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Novo access token e cookie rotacionado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+              example:
+                accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                tokenType: Bearer
+                expiresIn: 900
+        '401':
+          description: Sessão inválida ou expirada (cookie é limpo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: SESSAO_INVALIDA
+                  message: Sessão inválida ou expirada.
+                  details: []
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Revoga o refresh corrente e limpa o cookie
+      description: |
+        **O que faz:** Encerra a sessão atual.
+
+        **Quem pode chamar:** Dono do cookie; rota idempotente (sem cookie também responde `200`).
+
+        **Efeitos:** Revoga o refresh corrente e limpa o cookie `refresh_token`.
+
+        **Observações:** Não derruba outras sessões do mesmo Usuario.
+      security: []
+      parameters:
+        - name: refresh_token
+          in: cookie
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: Sessão encerrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensagem' }
+              example: { message: Sessão encerrada. }
+
+  /colaborador/vinculos:
+    get:
+      tags: [Colaborador]
+      operationId: listarVinculos
+      summary: Lista os Vínculos ativos do CPF (Alterdata ao vivo)
+      description: |
+        **O que faz:** Lista os Vínculos ativos do CPF consultados ao vivo no Alterdata (empresa, Filial, Cargo, Departamento e admissão).
+
+        **Quem pode chamar:** Bearer; qualquer colaborador autenticado.
+
+        **Efeitos:** Somente leitura.
+
+        **Observações:** Não exige Filial escolhida. CPF sem vínculo ativo: `403 ACESSO_ENCERRADO` e sessões revogadas. Alterdata fora: `503 ALTERDATA_UNAVAILABLE`.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Vínculos do colaborador
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  vinculos:
+                    type: array
+                    items: { $ref: '#/components/schemas/Vinculo' }
+              example:
+                vinculos:
+                  - empresa: '1'
+                    nomeFilial: Filial Centro
+                    cargo:
+                      id: 'ZZZG7E24131001202F205BC3637D4D870D'
+                      codigo: '000001'
+                      nome: Analista
+                    departamento:
+                      id: 1
+                      nome: TI
+                    admissao: '2020-01-15'
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '503': { $ref: '#/components/responses/Erro503' }
+
+  /colaborador/filial:
+    post:
+      tags: [Colaborador]
+      operationId: escolherFilial
+      summary: Escolhe a Filial em que o colaborador está atuando
+      description: |
+        **O que faz:** Fixa a Filial (empresa do Vínculo) usada pela sessão.
+
+        **Quem pode chamar:** Bearer.
+
+        **Efeitos:** Emite novo access token com a Filial e grava a escolha no refresh; recalcula as Concessões automáticas daquela Filial.
+
+        **Observações:** `empresa` precisa ser um Vínculo ativo do CPF; caso contrário `403`. Só as Concessões AUTOMATICA da Filial são recalculadas; as MANUAL são preservadas.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [empresa]
+              properties:
+                empresa: { type: string, example: '1' }
+      responses:
+        '200':
+          description: Novo access token já com a Filial
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/LoginResponse'
+                  - type: object
+                    properties:
+                      filial: { $ref: '#/components/schemas/Filial' }
+              example:
+                accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                tokenType: Bearer
+                expiresIn: 900
+                filial: { codigo: '1', nome: Filial Centro }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '503': { $ref: '#/components/responses/Erro503' }
+
+  /colaborador/dados-funcionais:
+    get:
+      tags: [Colaborador]
+      operationId: dadosFuncionais
+      summary: Nome, Cargo, Departamento, Filial e admissão
+      description: |
+        **O que faz:** Devolve os dados funcionais do colaborador na Filial escolhida.
+
+        **Quem pode chamar:** Bearer.
+
+        **Efeitos:** Somente leitura.
+
+        **Observações:** Retorna apenas nome, Cargo, Departamento, Filial e admissão — sem CPF, endereço ou telefone. Sem Filial escolhida: `409 FILIAL_NAO_ESCOLHIDA`.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Dados funcionais (sem CPF, endereço ou telefone)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DadosFuncionais' }
+              example:
+                nome: Colaborador Exemplo
+                cargo:
+                  id: 'ZZZG7E24131001202F205BC3637D4D870D'
+                  codigo: '000001'
+                  nome: Analista
+                departamento:
+                  id: 1
+                  nome: TI
+                filial: { codigo: '0001', nome: Seropedica }
+                admissao: '2020-01-15'
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '409':
+          description: Filial não escolhida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: FILIAL_NAO_ESCOLHIDA
+                  message: Escolha uma Filial para continuar.
+                  details: []
+        '503': { $ref: '#/components/responses/Erro503' }
+
+  /papeis:
+    get:
+      tags: [Papéis]
+      operationId: listarPapeis
+      summary: Lista Papéis com suas Permissões
+      description: |
+        **O que faz:** Lista todos os Papéis e as Permissões de cada um.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Somente leitura.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Papéis
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  papeis:
+                    type: array
+                    items: { $ref: '#/components/schemas/Papel' }
+              example:
+                papeis:
+                  - id: 1
+                    nome: Administrativo
+                    administrativo: true
+                    permissoes: [colaboradores, documentos, usuarios, papeis, permissoes, auditoria]
+                  - id: 2
+                    nome: Leitor
+                    administrativo: false
+                    permissoes: [documentos]
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+    post:
+      tags: [Papéis]
+      operationId: criarPapel
+      summary: Cria um Papel
+      description: |
+        **O que faz:** Cria um Papel com nome e conjunto de Permissões.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Persiste o Papel e audita `papel_criado`.
+
+        **Observações:** Nome duplicado: `409 PAPEL_JA_EXISTE`. Permissões inexistentes: `400`.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PapelEntrada' }
+            example: { nome: Leitor, permissoes: [documentos] }
+      responses:
+        '201':
+          description: Papel criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Papel' }
+        '400': { $ref: '#/components/responses/Erro400' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '409':
+          description: Nome já existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: PAPEL_JA_EXISTE
+                  message: Já existe um Papel com esse nome.
+                  details: []
+
+  /papeis/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Papéis]
+      operationId: obterPapel
+      summary: Detalha um Papel
+      description: |
+        **O que faz:** Devolve um Papel com suas Permissões.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Somente leitura.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Papel
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Papel' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+    put:
+      tags: [Papéis]
+      operationId: atualizarPapel
+      summary: Edita nome e/ou Permissões de um Papel
+      description: |
+        **O que faz:** Atualiza nome e/ou Permissões de um Papel.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Persiste a alteração e audita `papel_atualizado`.
+
+        **Observações:** O Papel Administrativo não pode ser editado (`400 PAPEL_ADMINISTRATIVO_PROTEGIDO`). Nome duplicado: `409`.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PapelEntrada' }
+            example: { nome: Leitor, permissoes: [documentos, colaboradores] }
+      responses:
+        '200':
+          description: Papel atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Papel' }
+        '400': { $ref: '#/components/responses/Erro400' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+        '409':
+          description: Nome já existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error: { code: PAPEL_JA_EXISTE, message: Já existe um Papel com esse nome., details: [] }
+    delete:
+      tags: [Papéis]
+      operationId: removerPapel
+      summary: Remove um Papel (não remove o Administrativo)
+      description: |
+        **O que faz:** Remove um Papel.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Remove o Papel e, por cascata, Concessões e vínculos de Regra; audita `papel_removido`.
+
+        **Observações:** O Papel Administrativo é protegido (`400 PAPEL_ADMINISTRATIVO_PROTEGIDO`).
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Removido }
+        '400':
+          description: Papel Administrativo protegido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: PAPEL_ADMINISTRATIVO_PROTEGIDO
+                  message: O Papel Administrativo não pode ser removido.
+                  details: []
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+
+  /permissoes:
+    get:
+      tags: [Permissões]
+      operationId: listarPermissoes
+      summary: Lista Permissões
+      description: |
+        **O que faz:** Lista as Permissões cadastradas.
+
+        **Quem pode chamar:** Bearer + Permissão `permissoes`.
+
+        **Efeitos:** Somente leitura.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Permissões
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  permissoes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Permissao' }
+              example:
+                permissoes:
+                  - { id: 1, nome: auditoria }
+                  - { id: 2, nome: colaboradores }
+                  - { id: 3, nome: documentos }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+    post:
+      tags: [Permissões]
+      operationId: criarPermissao
+      summary: Cria uma Permissão customizada (entra no Papel Administrativo)
+      description: |
+        **O que faz:** Cria uma Permissão nova.
+
+        **Quem pode chamar:** Bearer + Permissão `permissoes`.
+
+        **Efeitos:** Persiste a Permissão, adiciona-a ao Papel Administrativo e audita `permissao_criada`.
+
+        **Observações:** Nome no padrão `^[a-z][a-z0-9_]*$`; duplicado: `409 PERMISSAO_JA_EXISTE`.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome]
+              properties:
+                nome:
+                  type: string
+                  pattern: '^[a-z][a-z0-9_]*$'
+                  example: relatorios
+      responses:
+        '201':
+          description: Permissão criada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Permissao' }
+        '400': { $ref: '#/components/responses/Erro400' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '409':
+          description: Permissão já existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error: { code: PERMISSAO_JA_EXISTE, message: Já existe essa Permissão., details: [] }
+
+  /permissoes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Permissões]
+      operationId: obterPermissao
+      summary: Detalha uma Permissão
+      description: |
+        **O que faz:** Devolve uma Permissão pelo id.
+
+        **Quem pode chamar:** Bearer + Permissão `permissoes`.
+
+        **Efeitos:** Somente leitura.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Permissão
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Permissao' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+    put:
+      tags: [Permissões]
+      operationId: atualizarPermissao
+      summary: Renomeia uma Permissão customizada
+      description: |
+        **O que faz:** Renomeia uma Permissão customizada.
+
+        **Quem pode chamar:** Bearer + Permissão `permissoes`.
+
+        **Efeitos:** Atualiza o nome e audita `permissao_atualizada`.
+
+        **Observações:** As seis Permissões dos recursos iniciais são protegidas (`400 PERMISSAO_PROTEGIDA`).
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome]
+              properties:
+                nome: { type: string, example: indicadores }
+      responses:
+        '200':
+          description: Permissão atualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Permissao' }
+        '400':
+          description: Permissão de recurso inicial protegida ou nome inválido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: PERMISSAO_PROTEGIDA
+                  message: As Permissões dos recursos iniciais não podem ser alteradas.
+                  details: []
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+        '409':
+          description: Já existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error: { code: PERMISSAO_JA_EXISTE, message: Já existe essa Permissão., details: [] }
+    delete:
+      tags: [Permissões]
+      operationId: removerPermissao
+      summary: Remove uma Permissão customizada
+      description: |
+        **O que faz:** Remove uma Permissão customizada.
+
+        **Quem pode chamar:** Bearer + Permissão `permissoes`.
+
+        **Efeitos:** Remove a Permissão (cascata nos vínculos com Papéis) e audita `permissao_removida`.
+
+        **Observações:** As seis Permissões dos recursos iniciais são protegidas (`400 PERMISSAO_PROTEGIDA`).
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Removida }
+        '400':
+          description: Permissão de recurso inicial protegida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: PERMISSAO_PROTEGIDA
+                  message: As Permissões dos recursos iniciais não podem ser removidas.
+                  details: []
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+
+  /regras:
+    get:
+      tags: [Regras]
+      operationId: listarRegras
+      summary: Lista Regras Funcionais
+      description: |
+        **O que faz:** Lista as Regras Funcionais (Departamento + Cargo → Papéis).
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Somente leitura.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Regras
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  regras:
+                    type: array
+                    items: { $ref: '#/components/schemas/Regra' }
+              example:
+                regras:
+                  - id: 1
+                    departamento: { id: 1, nome: TI, ativo: true }
+                    cargo: { id: 'ZZZG7E24131001202F205BC3637D4D870D', codigo: '000001', nome: Analista, ativo: true }
+                    papeis: [{ id: 2, nome: Leitor }]
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+    post:
+      tags: [Regras]
+      operationId: criarRegra
+      summary: Cria uma Regra Funcional (não aceita Papel Administrativo)
+      description: |
+        **O que faz:** Cria uma Regra que concede Papéis a quem casa Departamento canônico + Cargo.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Persiste a Regra e audita `regra_criada`; as Concessões AUTOMATICA são aplicadas no próximo login/troca de Filial.
+
+        **Observações:** `departamentoId` é o id canônico do Portal e `cargoId` é o `idfuncao` do Alterdata. O Papel Administrativo é recusado (`400 PAPEL_ADMINISTRATIVO_NAO_PERMITIDO`).
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegraEntrada' }
+            example: { departamentoId: 1, cargoId: 'ZZZG7E24131001202F205BC3637D4D870D', papeis: [2] }
+      responses:
+        '201':
+          description: Regra criada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Regra' }
+        '400':
+          description: Dados inválidos, Papel inexistente ou Papel Administrativo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: PAPEL_ADMINISTRATIVO_NAO_PERMITIDO
+                  message: Regras Funcionais não podem conceder o Papel Administrativo.
+                  details: []
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+
+  /regras/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Regras]
+      operationId: obterRegra
+      summary: Detalha uma Regra Funcional
+      description: |
+        **O que faz:** Devolve uma Regra Funcional com Departamento, Cargo e Papéis.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Somente leitura.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Regra
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Regra' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+    put:
+      tags: [Regras]
+      operationId: atualizarRegra
+      summary: Edita Departamento, Cargo e/ou Papéis
+      description: |
+        **O que faz:** Atualiza Departamento, Cargo e/ou Papéis de uma Regra.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Persiste a alteração e audita `regra_atualizada`; o recálculo das Concessões ocorre no próximo login/troca de Filial.
+
+        **Observações:** Continua proibido conceder o Papel Administrativo.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegraEntrada' }
+            example: { cargo: Analista Senior }
+      responses:
+        '200':
+          description: Regra atualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Regra' }
+        '400': { $ref: '#/components/responses/Erro400' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+    delete:
+      tags: [Regras]
+      operationId: removerRegra
+      summary: Remove uma Regra Funcional
+      description: |
+        **O que faz:** Remove uma Regra Funcional.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Remove a Regra e audita `regra_removida`; as Concessões AUTOMATICA já criadas só saem no próximo recálculo.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Removida }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+
+  /referencias:
+    get:
+      tags: [Referências]
+      operationId: listarReferencias
+      summary: Departamentos, Cargos e Filiais
+      description: |
+        **O que faz:** Devolve o catálogo canônico completo para dropdowns: Departamentos, Cargos e Filiais numa só chamada.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Somente leitura.
+
+        **Observações:** `?incluirInativos=true` inclui Departamentos/Cargos inativos. É o agregado: equivale a `GET /referencias/departamentos` + `/cargos` + `/filiais`. Alterdata fora: `503`.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/IncluirInativos'
+      responses:
+        '200':
+          description: Catálogo para dropdowns
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  departamentos:
+                    type: array
+                    items: { $ref: '#/components/schemas/Departamento' }
+                  cargos:
+                    type: array
+                    items: { $ref: '#/components/schemas/Cargo' }
+                  filiais:
+                    type: array
+                    items: { $ref: '#/components/schemas/Filial' }
+              example:
+                departamentos:
+                  - { id: 1, nome: TI, ativo: true }
+                cargos:
+                  - { id: 'ZZZG7E24131001202F205BC3637D4D870D', codigo: '000001', nome: 'INSPETOR EXTERNO N.I', ativo: true }
+                filiais:
+                  - { codigo: '0001', nome: Seropedica }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '503': { $ref: '#/components/responses/Erro503' }
+
+  /referencias/sync:
+    post:
+      tags: [Referências]
+      operationId: sincronizarReferencias
+      summary: Força a sincronização do catálogo (Alterdata → Portal)
+      description: |
+        **O que faz:** Dispara na hora a sincronização read-only do catálogo do Alterdata para as tabelas canônicas do Portal.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Faz upsert de Departamentos/Cargos e devolve as contagens. Idempotente; só `SELECT` no Alterdata.
+
+        **Observações:** Normalmente roda por timer diário (03:17); útil para um botão “Atualizar catálogo”. Alterdata fora: `503`.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Contagens após a sincronização
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cargos: { type: integer, example: 516 }
+                  origensDepartamento: { type: integer, example: 549 }
+                  departamentos: { type: integer, example: 94 }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '503': { $ref: '#/components/responses/Erro503' }
+
+  /referencias/departamentos:
+    get:
+      tags: [Referências]
+      operationId: listarDepartamentos
+      summary: Departamentos canônicos
+      description: |
+        **O que faz:** Lista os Departamentos canônicos do Portal.
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Somente leitura.
+
+        **Observações:** O Portal agrupa os vários `iddepartamento` do Alterdata por nome normalizado; o `id` retornado é o usado em Regras e Documentos. `?incluirInativos=true` inclui inativos.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/IncluirInativos'
+      responses:
+        '200':
+          description: Departamentos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  departamentos:
+                    type: array
+                    items: { $ref: '#/components/schemas/Departamento' }
+              example:
+                departamentos:
+                  - { id: 1, nome: TI, ativo: true }
+                  - { id: 2, nome: RH, ativo: true }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '503': { $ref: '#/components/responses/Erro503' }
+
+  /referencias/cargos:
+    get:
+      tags: [Referências]
+      operationId: listarCargos
+      summary: Cargos com código
+      description: |
+        **O que faz:** Lista Cargos com `id` (`idfuncao`) e `codigo` (`cdchamada`).
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Somente leitura.
+
+        **Observações:** O `id` é o `cargoId` usado em Regras. `?incluirInativos=true` inclui inativos.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/IncluirInativos'
+      responses:
+        '200':
+          description: Cargos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cargos:
+                    type: array
+                    items: { $ref: '#/components/schemas/Cargo' }
+              example:
+                cargos:
+                  - { id: 'ZZZG7E24131001202F205BC3637D4D870D', codigo: '000001', nome: 'INSPETOR EXTERNO N.I', ativo: true }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '503': { $ref: '#/components/responses/Erro503' }
+
+  /referencias/filiais:
+    get:
+      tags: [Referências]
+      operationId: listarFiliais
+      summary: Filiais (código e nome)
+      description: |
+        **O que faz:** Lista as Filiais (código e nome).
+
+        **Quem pode chamar:** Bearer + Permissão `papeis`.
+
+        **Efeitos:** Somente leitura.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Filiais
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  filiais:
+                    type: array
+                    items: { $ref: '#/components/schemas/Filial' }
+              example:
+                filiais:
+                  - { codigo: '0001', nome: Seropedica }
+                  - { codigo: '00002', nome: Madureira }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '503': { $ref: '#/components/responses/Erro503' }
+
+  /usuarios:
+    get:
+      tags: [Usuários]
+      operationId: listarUsuarios
+      summary: Lista Usuarios com CPF mascarado
+      description: |
+        **O que faz:** Lista Usuarios paginados.
+
+        **Quem pode chamar:** Bearer + Permissão `usuarios`.
+
+        **Efeitos:** Somente leitura.
+
+        **Observações:** CPF sempre mascarado (`***.456.789-**`). Use `page` e `perPage` (1..100).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Usuarios paginados
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: { type: integer, example: 1 }
+                  perPage: { type: integer, example: 20 }
+                  total: { type: integer, example: 42 }
+                  usuarios:
+                    type: array
+                    items: { $ref: '#/components/schemas/Usuario' }
+              example:
+                page: 1
+                perPage: 20
+                total: 42
+                usuarios:
+                  - id: 7
+                    cpf: '***.456.789-**'
+                    ativo: true
+                    createdAt: '2026-01-10T12:00:00.000Z'
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+
+  /usuarios/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Usuários]
+      operationId: obterUsuario
+      summary: Detalha um Usuario (CPF mascarado)
+      description: |
+        **O que faz:** Devolve um Usuario pelo id.
+
+        **Quem pode chamar:** Bearer + Permissão `usuarios`.
+
+        **Efeitos:** Somente leitura; CPF mascarado.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Usuario
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+    delete:
+      tags: [Usuários]
+      operationId: apagarUsuario
+      summary: Apaga o Usuario (LGPD), Concessões e auditoria associada
+      description: |
+        **O que faz:** Exclusão LGPD do Usuario: remove o cadastro, Concessões, refresh tokens, links e tentativas de login do CPF e purga a auditoria com aquele `actor`.
+
+        **Quem pode chamar:** Bearer + Permissão `usuarios`.
+
+        **Efeitos:** Apaga em cascata e mantém um evento mínimo `usuario_apagado`.
+
+        **Observações:** Não é possível apagar o próprio Usuario (`400 NAO_PODE_APAGAR_SE`).
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Usuario apagado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensagem' }
+              example: { message: Usuario apagado. }
+        '400':
+          description: Tentativa de apagar o próprio Usuario
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: NAO_PODE_APAGAR_SE
+                  message: Não é possível apagar o próprio Usuario.
+                  details: []
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+
+  /usuarios/{id}/bloquear:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [Usuários]
+      operationId: bloquearUsuario
+      summary: Bloqueia o acesso imediatamente (revoga sessões)
+      description: |
+        **O que faz:** Bloqueia o Usuario (segurança/LGPD).
+
+        **Quem pode chamar:** Bearer + Permissão `usuarios`.
+
+        **Efeitos:** Marca `ativo=false`, incrementa `session_version`, revoga os refresh tokens (o acesso cai na hora) e audita `usuario_bloqueado`.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Usuario bloqueado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  cpf: { type: string }
+                  ativo: { type: boolean, example: false }
+              example: { id: 7, cpf: '***.456.789-**', ativo: false }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+
+  /usuarios/{id}/desbloquear:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [Usuários]
+      operationId: desbloquearUsuario
+      summary: Desbloqueia o acesso (o Usuario precisa logar de novo)
+      description: |
+        **O que faz:** Reativa um Usuario bloqueado.
+
+        **Quem pode chamar:** Bearer + Permissão `usuarios`.
+
+        **Efeitos:** Marca `ativo=true` e audita `usuario_desbloqueado`.
+
+        **Observações:** Sessões antigas não voltam; o Usuario precisa logar de novo.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Usuario desbloqueado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  cpf: { type: string }
+                  ativo: { type: boolean, example: true }
+              example: { id: 7, cpf: '***.456.789-**', ativo: true }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+
+  /usuarios/bloqueios-email:
+    get:
+      tags: [Usuários]
+      operationId: listarBloqueiosEmail
+      summary: CPFs bloqueados por e-mail ausente, inválido ou compartilhado
+      description: |
+        **O que faz:** Lista CPFs que não receberam link por problema de e-mail, com o motivo mais recente.
+
+        **Quem pode chamar:** Bearer + Permissão `usuarios`.
+
+        **Efeitos:** Somente leitura.
+
+        **Observações:** Motivos: `EMAIL_AUSENTE`, `EMAIL_INVALIDO`, `EMAIL_COMPARTILHADO`. Nunca devolve o e-mail; CPF mascarado.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Bloqueios por e-mail (motivo mais recente por CPF; nunca expõe e-mail)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bloqueios:
+                    type: array
+                    items: { $ref: '#/components/schemas/BloqueioEmail' }
+              example:
+                bloqueios:
+                  - cpf: '***.456.789-**'
+                    motivo: EMAIL_AUSENTE
+                    ocorridoEm: '2026-02-01T09:30:00.000Z'
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+
+  /usuarios/{id}/concessoes:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Concessões]
+      operationId: listarConcessoes
+      summary: Lista Concessões manuais e automáticas do Usuario
+      description: |
+        **O que faz:** Lista as Concessões do Usuario com origem (MANUAL ou AUTOMATICA) e Filial.
+
+        **Quem pode chamar:** Bearer + Permissão `usuarios`.
+
+        **Efeitos:** Somente leitura.
+
+        **Observações:** MANUAL é global ao Usuario; AUTOMATICA vem das Regras Funcionais que casaram com o Vínculo daquela Filial.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Concessões
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  usuarioId: { type: integer, example: 7 }
+                  concessoes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Concessao' }
+              example:
+                usuarioId: 7
+                concessoes:
+                  - papel: { id: 2, nome: Leitor, administrativo: false }
+                    origem: MANUAL
+                    filial: null
+                  - papel: { id: 3, nome: Docente, administrativo: false }
+                    origem: AUTOMATICA
+                    filial: '1'
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+
+  /usuarios/{id}/concessoes/manuais:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [Concessões]
+      operationId: concederConcessaoManual
+      summary: Concede um Papel manualmente (global ao Usuario)
+      description: |
+        **O que faz:** Concede um Papel com origem MANUAL, escopo global (todas as Filiais).
+
+        **Quem pode chamar:** Bearer + Permissão `usuarios`.
+
+        **Efeitos:** Cria a Concessão e audita `concessao_manual_criada`.
+
+        **Observações:** Sobrevive ao recálculo automático e à troca de Filial; só sai por revogação explícita. Duplicada: `409 CONCESSAO_JA_EXISTE`. É o único caminho para conceder o Papel Administrativo.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [papelId]
+              properties:
+                papelId: { type: integer, example: 2 }
+      responses:
+        '201':
+          description: Concessão criada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  usuarioId: { type: integer }
+                  papel: { $ref: '#/components/schemas/PapelResumo' }
+                  origem: { type: string, example: MANUAL }
+                  filial: { type: [string, 'null'], example: null }
+              example:
+                usuarioId: 7
+                papel: { id: 2, nome: Leitor }
+                origem: MANUAL
+                filial: null
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404': { $ref: '#/components/responses/Erro404' }
+        '409':
+          description: Concessão manual já existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: CONCESSAO_JA_EXISTE
+                  message: O Usuario já possui este Papel manualmente.
+                  details: []
+
+  /usuarios/{id}/concessoes/manuais/{papelId}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: papelId
+        in: path
+        required: true
+        schema: { type: integer }
+    delete:
+      tags: [Concessões]
+      operationId: revogarConcessaoManual
+      summary: Revoga uma Concessão manual
+      description: |
+        **O que faz:** Revoga uma Concessão MANUAL do Usuario.
+
+        **Quem pode chamar:** Bearer + Permissão `usuarios`.
+
+        **Efeitos:** Remove a Concessão e audita `concessao_manual_removida`.
+
+        **Observações:** Não afeta Concessões AUTOMATICA.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Concessão revogada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensagem' }
+              example: { message: Concessão manual revogada. }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '404':
+          description: Concessão manual não encontrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: CONCESSAO_NAO_ENCONTRADA
+                  message: Concessão manual não encontrada.
+                  details: []
+
+  /documentos:
+    get:
+      tags: [Documentos]
+      operationId: listarDocumentos
+      summary: Lista documentos da Filial escolhida compatíveis com o Departamento
+      description: |
+        **O que faz:** Lista os documentos da Filial escolhida compatíveis com o Departamento canônico do Vínculo.
+
+        **Quem pode chamar:** Bearer + Permissão `documentos`.
+
+        **Efeitos:** Somente leitura.
+
+        **Observações:** Administrador vê todos os documentos da Filial. Sem Filial escolhida: `409 FILIAL_NAO_ESCOLHIDA`.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Documentos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  documentos:
+                    type: array
+                    items: { $ref: '#/components/schemas/Documento' }
+              example:
+                documentos:
+                  - id: 3
+                    titulo: Manual do Colaborador
+                    departamento: { id: 1, nome: TI, ativo: true }
+                    filial: '1'
+                    versaoAtual: 2
+                    filename: manual.pdf
+                    contentType: application/pdf
+                    sizeBytes: 34567
+                    createdAt: '2026-02-10T10:00:00.000Z'
+                    updatedAt: '2026-02-11T09:00:00.000Z'
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+        '409':
+          description: Filial não escolhida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: FILIAL_NAO_ESCOLHIDA
+                  message: Escolha uma Filial para continuar.
+                  details: []
+        '503': { $ref: '#/components/responses/Erro503' }
+    post:
+      tags: [Documentos]
+      operationId: publicarDocumento
+      summary: Publica um documento (versão 1) — exige Papel Administrativo
+      description: |
+        **O que faz:** Publica um documento novo (versão 1) via `multipart/form-data`.
+
+        **Quem pode chamar:** Bearer + Papel Administrativo (não exige a Permissão `documentos`).
+
+        **Efeitos:** Grava metadados e bytes na mesma transação e audita `documento_publicado`.
+
+        **Observações:** Campos `titulo`, `departamentoId`, `filial` e `arquivo`. Tipos: PDF, DOCX, XLSX, PNG e JPEG até 20 MB, com conferência da assinatura do arquivo. Versões são imutáveis.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [titulo, departamentoId, filial, arquivo]
+              properties:
+                titulo: { type: string, example: Manual do Colaborador }
+                departamentoId: { type: integer, example: 1, description: id do Departamento canônico (GET /referencias/departamentos) }
+                filial: { type: string, example: '1' }
+                arquivo:
+                  type: string
+                  format: binary
+                  description: PDF, DOCX, XLSX, PNG ou JPEG até 20 MB
+      responses:
+        '201':
+          description: Documento publicado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Documento' }
+        '400':
+          description: Dados inválidos, tipo não permitido, arquivo grande ou conteúdo falsificado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              examples:
+                tipo:
+                  value:
+                    error:
+                      code: TIPO_NAO_PERMITIDO
+                      message: Tipo de arquivo não permitido. Use PDF, DOCX, XLSX, PNG ou JPEG.
+                      details: []
+                tamanho:
+                  value:
+                    error:
+                      code: ARQUIVO_MUITO_GRANDE
+                      message: O arquivo passa do limite de 20 MB.
+                      details: []
+                conteudo:
+                  value:
+                    error:
+                      code: ARQUIVO_INVALIDO
+                      message: O conteúdo do arquivo não corresponde ao tipo informado.
+                      details: []
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403':
+          description: Sem Papel Administrativo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: SEM_PERMISSAO
+                  message: Acesso restrito ao Papel Administrativo.
+                  details: []
+
+  /documentos/{id}/versoes:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Documentos]
+      operationId: historicoDocumento
+      summary: Histórico de versões — exige Papel Administrativo
+      description: |
+        **O que faz:** Lista todas as versões do documento, da mais recente para a mais antiga.
+
+        **Quem pode chamar:** Bearer + Papel Administrativo (não exige a Permissão `documentos`).
+
+        **Efeitos:** Somente leitura.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Versões (mais recente primeiro)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  documentoId: { type: integer, example: 3 }
+                  versoes:
+                    type: array
+                    items: { $ref: '#/components/schemas/VersaoDocumento' }
+              example:
+                documentoId: 3
+                versoes:
+                  - versao: 2
+                    filename: manual-v2.pdf
+                    contentType: application/pdf
+                    sizeBytes: 35000
+                    createdAt: '2026-02-11T09:00:00.000Z'
+                  - versao: 1
+                    filename: manual.pdf
+                    contentType: application/pdf
+                    sizeBytes: 34567
+                    createdAt: '2026-02-10T10:00:00.000Z'
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403':
+          description: Sem Papel Administrativo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: SEM_PERMISSAO
+                  message: Acesso restrito ao Papel Administrativo.
+                  details: []
+        '404': { $ref: '#/components/responses/Erro404' }
+    post:
+      tags: [Documentos]
+      operationId: publicarVersaoDocumento
+      summary: Publica nova versão e move o ponteiro da vigente — exige Papel Administrativo
+      description: |
+        **O que faz:** Publica uma nova versão do documento e passa a apontá-la como vigente.
+
+        **Quem pode chamar:** Bearer + Papel Administrativo (não exige a Permissão `documentos`).
+
+        **Efeitos:** Insere a versão (imutável), atualiza o ponteiro da vigente e audita `documento_versao_publicada`.
+
+        **Observações:** `multipart/form-data` com o campo `arquivo`. Mesmos tipos e limite de 20 MB da publicação.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [arquivo]
+              properties:
+                arquivo:
+                  type: string
+                  format: binary
+                  description: PDF, DOCX, XLSX, PNG ou JPEG até 20 MB
+      responses:
+        '201':
+          description: Nova versão publicada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Documento' }
+        '400': { $ref: '#/components/responses/Erro400' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403':
+          description: Sem Papel Administrativo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: SEM_PERMISSAO
+                  message: Acesso restrito ao Papel Administrativo.
+                  details: []
+        '404': { $ref: '#/components/responses/Erro404' }
+
+  /documentos/{id}/download:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Documentos]
+      operationId: baixarDocumento
+      summary: Baixa a versão vigente (bytes)
+      description: |
+        **O que faz:** Baixa os bytes da versão vigente do documento.
+
+        **Quem pode chamar:** Bearer + Permissão `documentos`, e somente com Vínculo ativo na mesma Filial e Departamento do documento (ou Administrador).
+
+        **Efeitos:** Devolve o binário e audita `documento_baixado`.
+
+        **Observações:** `403 DOCUMENTO_NEGADO` para outra Filial/Departamento. Sem Filial escolhida: `409 FILIAL_NAO_ESCOLHIDA`.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Arquivo binário
+          headers:
+            Content-Disposition:
+              schema: { type: string, example: 'attachment; filename="manual.pdf"' }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema: { type: string, format: binary }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403':
+          description: Sem Permissão, outra Filial ou outro Departamento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              examples:
+                permissao:
+                  value:
+                    error:
+                      code: SEM_PERMISSAO
+                      message: Você não tem permissão para acessar este recurso.
+                      details: []
+                acl:
+                  value:
+                    error:
+                      code: DOCUMENTO_NEGADO
+                      message: Você não tem acesso a este documento.
+                      details: []
+        '404': { $ref: '#/components/responses/Erro404' }
+        '409':
+          description: Filial não escolhida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: FILIAL_NAO_ESCOLHIDA
+                  message: Escolha uma Filial para continuar.
+                  details: []
+
+  /auditoria:
+    get:
+      tags: [Auditoria]
+      operationId: consultarAuditoria
+      summary: Consulta eventos de auditoria
+      description: |
+        **O que faz:** Consulta paginada dos eventos de auditoria, mais recentes primeiro.
+
+        **Quem pode chamar:** Bearer + Permissão `auditoria`.
+
+        **Efeitos:** Somente leitura.
+
+        **Observações:** Filtros `de`, `ate` (ISO 8601), `usuario` (CPF), `evento`/`acao` e `filial`. O `actor` vem sempre mascarado. Log append-only com retenção de 12 meses.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - name: de
+          in: query
+          description: Início do período (ISO 8601)
+          schema: { type: string, format: date-time }
+        - name: ate
+          in: query
+          description: Fim do período (ISO 8601)
+          schema: { type: string, format: date-time }
+        - name: usuario
+          in: query
+          description: CPF do Usuario (comparado com o actor mascarado)
+          schema: { type: string, example: '12345678901' }
+        - name: evento
+          in: query
+          description: "Nome do evento (alias: acao)"
+          schema: { type: string, example: login_sucesso }
+        - name: filial
+          in: query
+          schema: { type: string, example: '1' }
+      responses:
+        '200':
+          description: Eventos paginados (mais recentes primeiro)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: { type: integer, example: 1 }
+                  perPage: { type: integer, example: 20 }
+                  total: { type: integer, example: 125 }
+                  eventos:
+                    type: array
+                    items: { $ref: '#/components/schemas/EventoAuditoria' }
+              example:
+                page: 1
+                perPage: 20
+                total: 125
+                eventos:
+                  - id: 900
+                    occurredAt: '2026-02-12T14:00:00.000Z'
+                    event: login_sucesso
+                    actor: '***.456.789-**'
+                    filial: null
+                    details: {}
+        '400':
+          description: Filtro inválido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example:
+                error:
+                  code: FILTRO_INVALIDO
+                  message: Data inválida para o filtro "de".
+                  details: []
+        '401': { $ref: '#/components/responses/Erro401' }
+        '403': { $ref: '#/components/responses/Erro403' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PerPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    IncluirInativos:
+      name: incluirInativos
+      in: query
+      description: Inclui Departamentos/Cargos inativos no catálogo
+      schema: { type: boolean, default: false }
+  responses:
+    Erro400:
+      description: Requisição inválida
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example:
+            error:
+              code: NOME_INVALIDO
+              message: Informe o nome do Papel.
+              details: []
+    Erro401:
+      description: Não autenticado, token inválido/expirado ou sessão revogada
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example:
+            error:
+              code: NAO_AUTENTICADO
+              message: Autenticação necessária.
+              details: []
+    Erro403:
+      description: Sem a Permissão exigida ou acesso negado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example:
+            error:
+              code: SEM_PERMISSAO
+              message: Você não tem permissão para acessar este recurso.
+              details: []
+    Erro404:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example:
+            error:
+              code: NAO_ENCONTRADO
+              message: Recurso não encontrado.
+              details: []
+    Erro429:
+      description: Muitas tentativas de login
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example:
+            error:
+              code: MUITAS_TENTATIVAS
+              message: Muitas tentativas de login. Tente novamente em alguns minutos.
+              details: []
+    Erro503:
+      description: Dependência indisponível (Alterdata ou e-mail)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          examples:
+            alterdata:
+              value:
+                error:
+                  code: ALTERDATA_UNAVAILABLE
+                  message: Fonte de dados funcionais indisponível.
+                  details: []
+            email:
+              value:
+                error:
+                  code: EMAIL_ENVIO_FALHOU
+                  message: Não foi possível enviar o link agora. Tente novamente em instantes.
+                  details: []
+  schemas:
+    Erro:
+      type: object
+      description: |
+        **Envelope único de erro** de todas as rotas do Portal.
+        Toda falha responde `{ "error": { "code", "message", "details" } }`, inclusive 404 de rota
+        inexistente, JSON inválido e erros internos.
+
+        `code` é o identificador estável para o cliente (não traduza nem compare por `message`).
+        A lista completa fica na tabela de Códigos de erro, no topo da documentação.
+      properties:
+        error:
+          type: object
+          description: Objeto de erro. Sempre presente em respostas de falha.
+          properties:
+            code:
+              type: string
+              description: |
+                Código estável do erro, em `UPPER_SNAKE_CASE` (ex.: `LINK_INVALIDO`,
+                `CREDENCIAIS_INVALIDAS`, `SEM_PERMISSAO`). Use para decidir o fluxo no cliente.
+              example: LINK_INVALIDO
+            message:
+              type: string
+              description: |
+                Mensagem legível para exibição. Pode mudar de texto entre versões.
+                Em erros 5xx é sempre genérica (`Erro interno do servidor.`): o detalhe real
+                fica apenas no log do servidor.
+              example: Link inválido ou expirado.
+            details:
+              description: |
+                Complemento estruturado. `[]` quando não há nada a acrescentar.
+
+                - Objeto: campos específicos da falha (ex.: `{ "permissoes": ["x"] }` em
+                  `PERMISSAO_DESCONHECIDA`, `{ "papeis": [3] }` em `PAPEL_NAO_ENCONTRADO`).
+                - Array: no `404 NAO_ENCONTRADO` de rota, traz `[{ "path": "..." }]`.
+              oneOf:
+                - type: array
+                  items: {}
+                - type: object
+    Mensagem:
+      type: object
+      description: |
+        **Confirmação simples**, sem payload de domínio. Usada em operações que só precisam
+        dizer que concluíram (ex.: `POST /auth/logout`, revogação de Concessão manual,
+        remoção de Usuario).
+
+        Não confundir com `Erro`: `Mensagem` só aparece em respostas `2xx`.
+      properties:
+        message:
+          type: string
+          description: Texto de confirmação em português, pronto para exibição.
+          example: Sessão encerrada.
+    LoginResponse:
+      type: object
+      description: |
+        **Resposta do login e do refresh.** Devolve apenas o access token.
+
+        O refresh token **não** vem no corpo: é gravado como cookie `httpOnly`
+        (`refresh_token`), rotacionado a cada `POST /auth/refresh` e apagado no logout.
+        O access token vale `expiresIn` segundos e deve ir em `Authorization: Bearer <accessToken>`.
+      properties:
+        accessToken:
+          type: string
+          description: |
+            JWT do access token. Assinado pelo servidor; carrega `usuarioId`, `sessionVersion`
+            e a Filial escolhida (ou `null` antes de `POST /colaborador/filial`).
+            Não decodifique para autorizar nada: a autorização é sempre do servidor.
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        tokenType:
+          type: string
+          description: Esquema de autenticação a usar no header `Authorization`. Sempre `Bearer`.
+          example: Bearer
+        expiresIn:
+          type: integer
+          description: |
+            Validade do access token **em segundos** (`accessTokenTtlMinutes × 60`).
+            Padrão: `900` (15 minutos). Ao expirar, chame `POST /auth/refresh` com o cookie.
+          example: 900
+    Filial:
+      type: object
+      description: |
+        **Filial** — unidade da empresa com CNPJ próprio. No Alterdata cada Filial aparece como
+        uma "empresa" distinta na view de funcionários (`wdp.vw_funcionariossmrede`); o Portal
+        não mantém tabela local de Filiais.
+
+        O `codigo` é o valor aceito em `POST /colaborador/filial` e o que escopa Documentos e
+        Concessões AUTOMATICA. Vem de `GET /referencias/filiais` e de
+        `DadosFuncionais.filial` (neste último, no formato `codigo`/`nome`).
+      properties:
+        codigo:
+          type: string
+          description: |
+            Código da Filial no Alterdata (`empresa`). É a chave usada para escolher a Filial
+            na sessão (`POST /colaborador/filial`) e para escopar Documentos e Concessões
+            automáticas.
+          example: '0001'
+        nome:
+          type: string
+          description: |
+            Nome de exibição da Filial no Alterdata (`nomeempresa`). Pode variar sem afetar
+            o `codigo`.
+          example: Seropedica
+    Cargo:
+      type: object
+      description: |
+        **Cargo** — denominação do posto funcional de um Colaborador no Alterdata.
+
+        Fonte oficial: `wdp.funcoesb` (`idfuncao`, `cdchamada`, `nmfuncao`, `inativo`).
+        O Portal mantém uma cópia local na tabela `cargos`, sincronizada pelo timer diário
+        e pelo fallback sob demanda (`obterCargo`). Ver ADR 0008
+        (`docs/adr/0008-sincronizacao-de-referencias.md`).
+
+        **Onde aparece**
+        - Catálogo de Referências (`GET /referencias`, `GET /referencias/cargos`): Cargo completo, com `ativo`.
+        - Vínculo e Dados Funcionais: subconjunto `id`, `codigo`, `nome`, lido ao vivo do Alterdata; sem `ativo`.
+
+        A identidade é o `id` (`idfuncao`), nunca o `nome`: o RH pode renomear o Cargo sem quebrar
+        Regras Funcionais nem as Concessões automáticas calculadas a partir delas.
+      properties:
+        id:
+          type: string
+          description: |
+            Identidade estável do Cargo no Alterdata (`wdp.funcoesb.idfuncao`, GUID).
+
+            É o valor aceito em `cargoId` ao criar/editar Regra Funcional (`POST/PUT /regras`).
+            Em Vínculo/Dados Funcionais pode vir `null` quando o vínculo não permite resolver o Cargo.
+          example: 'ZZZG7E24131001202F205BC3637D4D870D'
+        codigo:
+          type: string
+          description: |
+            Código humano do Cargo no Alterdata (`cdchamada`, ex.: `000072`).
+
+            Usado para exibição e ordenação do catálogo. Não use como chave em Regras: use `id`.
+            Em Vínculo/Dados Funcionais pode vir `null` quando o Cargo não foi resolvido.
+          example: '000001'
+        nome:
+          type: string
+          description: |
+            Nome do Cargo (`nmfuncao`). Pode ser renomeado no RH sem alterar o `id`.
+
+            No catálogo vem da cópia local; em Vínculo/Dados Funcionais vem do Alterdata ao vivo.
+          example: Inspetor Externo N.I
+        ativo:
+          type: boolean
+          description: |
+            `true` enquanto o Cargo não está inativo no Alterdata (`inativo IS NOT TRUE`).
+
+            Presente apenas no catálogo de Referências. `false` só é retornado com
+            `?incluirInativos=true`. Ausente em Vínculo e Dados Funcionais.
+          example: true
+    Departamento:
+      type: object
+      description: |
+        **Departamento canônico do Portal.**
+
+        No Alterdata, Departamento é uma linha por Filial em `wdp.depto`: o mesmo nome pode
+        aparecer em várias Filiais com `iddepartamento` (e às vezes códigos) diferentes.
+        O Portal agrupa as origens por nome normalizado (sem acento, minúsculo, pontuação vira
+        espaço, espaços colapsados) e expõe um `id` local estável em `departamentos`; o mapa
+        fica em `departamento_origens`.
+        Ver ADR 0008 (`docs/adr/0008-sincronizacao-de-referencias.md`).
+
+        **Onde aparece**
+        - Catálogo de Referências: `id`, `nome`, `ativo` (canônico).
+        - Vínculo e Dados Funcionais: `id`, `nome` mapeados a partir do `iddepartamento` do
+          vínculo; sem `ativo`.
+
+        Renomear no RH não muda o `id`. Se as Filiais divergirem no nome, o canônico é mantido
+        e o registro é marcado para revisão (marcação interna, não exposta pela API).
+      properties:
+        id:
+          type: integer
+          description: |
+            Identificador local canônico (inteiro), estável entre sincronizações.
+
+            Use em `departamentoId` de Regras Funcionais e ao publicar Documentos.
+            **Não** é o `iddepartamento` do Alterdata.
+            Em Vínculo/Dados Funcionais pode vir `null` quando o Departamento do vínculo não
+            pôde ser mapeado.
+          example: 1
+        nome:
+          type: string
+          description: |
+            Nome canônico do Departamento, escolhido entre as origens que compartilham o mesmo
+            nome normalizado. Em Vínculo/Dados Funcionais, se o mapeamento falhar, mantém o nome
+            vindo do Alterdata; pode vir `""` quando o Alterdata não traz o nome.
+          example: TI
+        ativo:
+          type: boolean
+          description: |
+            `true` se ao menos uma origem (`departamento_origens`) está ativa no Alterdata.
+            Recalculado a cada sincronização.
+
+            Presente apenas no catálogo de Referências; `false` só aparece com
+            `?incluirInativos=true`. Ausente em Vínculo e Dados Funcionais.
+          example: true
+    Vinculo:
+      type: object
+      description: |
+        **Vínculo** — relação de trabalho entre um Colaborador e uma Filial no Alterdata.
+        Um mesmo CPF pode ter vários Vínculos (ex.: professor atuando em Filiais diferentes).
+
+        Lido ao vivo de `wdp.vw_funcionariossmrede`, sem cache local; o Cargo é resolvido na
+        tabela da Filial considerando apenas registros sem demissão (`dtdemissao IS NULL`).
+        Alterdata fora do ar → `503 ALTERDATA_UNAVAILABLE`. Colaborador sem vínculo ativo →
+        `403 ACESSO_ENCERRADO`, com as sessões revogadas.
+
+        Usado em `GET /colaborador/vinculos`. A `empresa` é o valor aceito em
+        `POST /colaborador/filial`.
+      properties:
+        empresa:
+          type: string
+          description: |
+            Código da Filial no Alterdata (`empresa`).
+
+            Identifica a Filial e é o valor esperado em `POST /colaborador/filial`
+            (`{ "empresa": "..." }`).
+          example: '1'
+        nomeFilial:
+          type: string
+          description: |
+            Nome da Filial no Alterdata (`nomeempresa`).
+          example: Filial Centro
+        cargo:
+          allOf:
+            - $ref: '#/components/schemas/Cargo'
+          description: |
+            Cargo do vínculo, resolvido ao vivo em `wdp.funcoesb` pelo `idfuncao` do registro
+            da Filial. `id`/`codigo` podem vir `null` quando o vínculo não permite resolver o
+            Cargo; `nome` cai para o nome exibido na view. `ativo` não é retornado aqui.
+        departamento:
+          allOf:
+            - $ref: '#/components/schemas/Departamento'
+          description: |
+            Departamento canônico, mapeado a partir do `iddepartamento` do vínculo.
+            `id` pode vir `null` se o mapeamento não for possível; nesse caso `nome` mantém o
+            nome do Alterdata. `ativo` não é retornado aqui.
+        admissao:
+          type: [string, 'null']
+          format: date
+          description: |
+            Data de admissão (`dtadmissao`), no formato `YYYY-MM-DD`.
+            `null` quando o Alterdata não informa a data.
+          example: '2020-01-15'
+    DadosFuncionais:
+      type: object
+      description: |
+        **Dados funcionais do Colaborador na Filial escolhida na sessão.**
+
+        Montado ao vivo a partir do Alterdata (`wdp.vw_funcionariossmrede`) e do catálogo local
+        de Cargos/Departamentos. Exige Filial na sessão: sem ela, `409 FILIAL_NAO_ESCOLHIDA`;
+        se o CPF não tem Vínculo naquela Filial, `403 FILIAL_NAO_VINCULADA`.
+
+        É o recorte do Usuario logado — não serve para consultar outro Colaborador. Para listar
+        todas as Filiais do CPF, use `GET /colaborador/vinculos`.
+      properties:
+        nome:
+          type: string
+          description: |
+            Nome do Colaborador no Alterdata (`nmfuncionario`), sem máscara.
+          example: Colaborador Exemplo
+        cargo:
+          allOf:
+            - $ref: '#/components/schemas/Cargo'
+          description: |
+            Cargo do Vínculo na Filial escolhida. Subconjunto de `Cargo`: `id`, `codigo` e
+            `nome`, sem `ativo`. `id`/`codigo` podem vir `null` quando o vínculo não permite
+            resolver o Cargo; `nome` cai para o nome exibido na view do Alterdata.
+        departamento:
+          allOf:
+            - $ref: '#/components/schemas/Departamento'
+          description: |
+            Departamento canônico mapeado a partir do Vínculo. Subconjunto de `Departamento`:
+            `id` e `nome`, sem `ativo`. Se o mapeamento falhar, `id` vem `null` e `nome` mantém
+            o valor do Alterdata (pode ser `""`).
+        filial:
+          allOf:
+            - $ref: '#/components/schemas/Filial'
+          description: |
+            Filial da sessão, no formato `codigo`/`nome` (`empresa`/`nomeempresa`).
+            Atenção: em `Vinculo` os mesmos dados aparecem como `empresa`/`nomeFilial`.
+        admissao:
+          type: [string, 'null']
+          format: date
+          description: |
+            Data de admissão (`dtadmissao`), no formato `YYYY-MM-DD`.
+            `null` quando o Alterdata não informa a data.
+          example: '2020-01-15'
+    PapelResumo:
+      type: object
+      description: |
+        **Projeção mínima de Papel**, usada onde só interessa identificar o Papel:
+        `Regra.papeis` e a resposta de `POST /usuarios/{id}/concessoes/manuais`.
+
+        Não traz `permissoes` nem `administrativo`; para o Papel completo use `Papel`.
+      properties:
+        id:
+          type: integer
+          description: Identificador interno do Papel no Portal.
+          example: 2
+        nome:
+          type: string
+          description: Nome único do Papel, como cadastrado pelo Administrador.
+          example: Leitor
+    Papel:
+      type: object
+      description: |
+        **Papel** — conjunto de Permissões concedidas a um Usuario no Portal (ver `GLOSSARY.md`).
+
+        O Papel `Administrativo` é especial: concentra todas as Permissões, só pode ser concedido
+        manualmente por um Administrador e não pode ser editado nem removido (ADR 0004).
+        Papéis comuns podem vir de Regras Funcionais (Concessão AUTOMATICA) ou de concessão
+        manual; um Papel criado pela API sempre nasce com `administrativo = false`.
+      properties:
+        id:
+          type: integer
+          description: Identificador interno do Papel no Portal.
+          example: 2
+        nome:
+          type: string
+          description: |
+            Nome único do Papel, usado para exibição e para o Administrativo (`Administrativo`).
+            Não é chave de autorização: a autorização usa as Permissões.
+          example: Leitor
+        administrativo:
+          type: boolean
+          description: |
+            `true` apenas no Papel Administrativo. Implica todas as Permissões e torna o Papel
+            impossível de editar ou remover pela API (`400 PAPEL_ADMINISTRATIVO_PROTEGIDO`).
+            Nunca é concedido por Regra Funcional.
+          example: false
+        permissoes:
+          type: array
+          description: |
+            Nomes das Permissões do Papel, em ordem alfabética. Vazio `[]` quando o Papel não
+            concede nada. São nomes (ex.: `documentos`), não ids.
+          items: { type: string }
+          example: [documentos]
+    PapelEntrada:
+      type: object
+      description: |
+        **Corpo de criação/edição de Papel** (`POST /papeis`, `PUT /papeis/{id}`).
+
+        `nome` é obrigatório na criação e único (`409 PAPEL_JA_EXISTE`). Em `PUT`, campo omitido
+        não é alterado. Não é possível definir `administrativo` por aqui: Papel criado pela API
+        é sempre comum, e o Administrativo só existe via bootstrap/concessão manual.
+      required: [nome]
+      properties:
+        nome:
+          type: string
+          description: |
+            Nome do Papel. Espaços nas pontas são removidos; vazio → `400 NOME_INVALIDO`.
+            Precisa ser único entre os Papéis.
+          example: Leitor
+        permissoes:
+          type: array
+          description: |
+            Nomes das Permissões a conceder. Omitido na criação = nenhuma; omitido no `PUT` =
+            mantém as atuais; `[]` = remove todas. Permissão inexistente → `400
+            PERMISSAO_DESCONHECIDA` com a lista em `details`.
+          items: { type: string }
+          example: [documentos]
+    Permissao:
+      type: object
+      description: |
+        **Permissão** — direito binário de acessar um recurso do Portal (ADR 0005).
+        Não há granularidade por ação: ou o acesso ao recurso existe, ou não existe.
+
+        As seis Permissões iniciais (`colaboradores`, `documentos`, `usuarios`, `papeis`,
+        `permissoes`, `auditoria`) são protegidas: não podem ser renomeadas nem removidas
+        (`400 PERMISSAO_PROTEGIDA`). Criar uma Permissão nova já a vincula ao Papel Administrativo.
+      properties:
+        id:
+          type: integer
+          description: Identificador interno da Permissão no Portal.
+          example: 3
+        nome:
+          type: string
+          description: |
+            Nome da Permissão no formato `^[a-z][a-z0-9_]*$` (ex.: `documentos`,
+            `auditoria`). É esse nome que o servidor verifica ao autorizar a rota, e o valor
+            devolvido em `Papel.permissoes`.
+          example: documentos
+    Regra:
+      type: object
+      description: |
+        **Regra Funcional** — par **Departamento × Cargo** que concede Papéis automaticamente
+        aos Usuarios cujo Vínculo casa com os dois (ver `GLOSSARY.md` e ADR 0004).
+
+        A identidade é o par (`departamentoId`, `cargoId`), não o nome: o Cargo é referenciado
+        pelo `id` (`idfuncao`) e o Departamento pelo `id` canônico local. Renomear Cargo ou
+        Departamento no RH não quebra a Regra.
+
+        O recálculo roda no login e em `POST /colaborador/filial`, e só mexe em Concessões
+        AUTOMATICA daquela Filial. Regras nunca concedem o Papel Administrativo.
+      properties:
+        id:
+          type: integer
+          description: Identificador interno da Regra Funcional no Portal.
+          example: 1
+        departamento:
+          allOf:
+            - $ref: '#/components/schemas/Departamento'
+          description: |
+            Departamento que a Regra exige. Aqui é um resumo (`id`, `nome`), sem `ativo`.
+            O `id` é o canônico local, o mesmo aceito em `departamentoId` na entrada.
+        cargo:
+          allOf:
+            - $ref: '#/components/schemas/Cargo'
+          description: |
+            Cargo que a Regra exige. Aqui é um resumo (`id`, `codigo`, `nome`), sem `ativo`.
+            Compare pelo `id` (GUID do Alterdata), nunca pelo nome.
+        papeis:
+          type: array
+          description: |
+            Papéis que a Regra concede quando Departamento e Cargo casam. Resumos `id`/`nome`;
+            nunca inclui o Papel Administrativo. Vazio `[]` = Regra não concede nada.
+          items: { $ref: '#/components/schemas/PapelResumo' }
+    RegraEntrada:
+      type: object
+      description: |
+        **Corpo de criação/edição de Regra Funcional** (`POST /regras`, `PUT /regras/{id}`).
+
+        Use ids, nunca nomes: `departamentoId` é o id canônico local (não o `iddepartamento` do
+        Alterdata) e `cargoId` é o GUID `idfuncao`. Departamento/Cargo inexistente ou inválido →
+        `400 REGRA_INVALIDA` ou `400` com `details`.
+      required: [departamentoId, cargoId]
+      properties:
+        departamentoId:
+          type: integer
+          description: |
+            Id canônico local do Departamento (o mesmo de `Departamento.id` no catálogo).
+            Inteiro positivo; não aceita o `iddepartamento` do Alterdata nem o nome.
+          example: 1
+        cargoId:
+          type: string
+          description: |
+            GUID do Cargo no Alterdata (`wdp.funcoesb.idfuncao`), o mesmo de `Cargo.id`.
+            String não vazia; não aceita `codigo` nem `nome`.
+          example: 'ZZZG7E24131001202F205BC3637D4D870D'
+        papeis:
+          type: array
+          description: |
+            Ids dos Papéis concedidos pela Regra. Omitido na criação = nenhum; omitido no `PUT`
+            = mantém os atuais; `[]` = remove todos. Papel inexistente → `400
+            PAPEL_NAO_ENCONTRADO`; Papel Administrativo → `400 PAPEL_ADMINISTRATIVO_NAO_PERMITIDO`.
+          items: { type: integer }
+          example: [2]
+    Concessao:
+      type: object
+      description: |
+        **Concessão** — ligação entre um Usuario e um Papel, com origem e escopo (ver
+        `GLOSSARY.md` e ADRs 0004 e 0007).
+
+        - `MANUAL`: concedida por um Administrador, vale para **todas** as Filiais do Usuario
+          (`filial` sempre `null`) e só sai por revogação explícita.
+        - `AUTOMATICA`: criada pelo recálculo de Regras Funcionais, escopada a **uma** Filial
+          (`filial` = `empresa` do Vínculo) e recalculada a cada login/escolha de Filial.
+          Nunca concede o Papel Administrativo.
+
+        As Permissões efetivas do Usuario são a união das MANUAL com as AUTOMATICA da Filial
+        da sessão.
+      properties:
+        papel:
+          allOf:
+            - $ref: '#/components/schemas/PapelConcessao'
+          description: |
+            Papel concedido, com `id`, `nome` e `administrativo`. Não traz a lista de
+            Permissões; consulte `GET /papeis/{id}` para isso.
+        origem:
+          type: string
+          description: |
+            Como a Concessão foi criada: `MANUAL` (Administrador) ou `AUTOMATICA` (Regra
+            Funcional). Define se o recálculo pode removê-la — só remove AUTOMATICA.
+          enum: [MANUAL, AUTOMATICA]
+          example: MANUAL
+        filial:
+          type: [string, 'null']
+          description: |
+            Escopo da Concessão: `null` em MANUAL (global ao Usuario); código da Filial
+            (`empresa`) em AUTOMATICA. É o que limita a AUTOMATICA à Filial em que foi calculada.
+          example: null
+    PapelConcessao:
+      type: object
+      description: |
+        **Papel visto em uma Concessão**: identificação + `administrativo`, sem a lista de
+        Permissões. Formato devolvido em `GET /usuarios/{id}/concessoes`.
+      properties:
+        id:
+          type: integer
+          description: Identificador interno do Papel.
+          example: 2
+        nome:
+          type: string
+          description: Nome do Papel.
+          example: Leitor
+        administrativo:
+          type: boolean
+          description: |
+            `true` se for o Papel Administrativo. Uma Concessão AUTOMATICA nunca terá este
+            campo verdadeiro.
+          example: false
+    Usuario:
+      type: object
+      description: |
+        **Usuario** — conta de acesso ao Portal, associada a um Colaborador pelo CPF
+        (ver `GLOSSARY.md`). Não confundir com Colaborador: o cadastro do Portal não cria
+        Colaborador, e o Colaborador é sempre a fonte funcional no Alterdata.
+
+        O CPF é sempre devolvido mascarado nas rotas administrativas. Senha, e-mail e
+        `session_version` nunca aparecem na resposta.
+      properties:
+        id:
+          type: integer
+          description: Identificador interno do Usuario no Portal. É o id usado nas rotas `/usuarios/{id}` e nas Concessões.
+          example: 7
+        cpf:
+          type: string
+          description: |
+            CPF do Usuario, **mascarado** (`***.456.789-**`). O CPF completo só circula no
+            login e nos fluxos de primeiro acesso/recuperação.
+          example: '***.456.789-**'
+        ativo:
+          type: boolean
+          description: |
+            `true` quando o Usuario pode autenticar. `false` bloqueia login, revoga as sessões
+            existentes e faz o refresh falhar com `401 SESSAO_INVALIDA`. Volta a `true` em
+            `POST /usuarios/{id}/desbloquear`.
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          description: |
+            Data/hora de criação da conta no Portal (ISO 8601 UTC). Não é a data de admissão
+            nem a data do primeiro acesso.
+    BloqueioEmail:
+      type: object
+      description: |
+        **Bloqueio de e-mail** — situação em que o primeiro acesso ou a recuperação de senha
+        não pôde enviar o link. Não é uma tabela própria: é derivado do `audit_log`, pegando o
+        evento mais recente por CPF entre `primeiro_acesso_bloqueado` e `recuperacao_bloqueada`.
+
+        Por isso a lista é um retrato do último bloqueio de cada CPF, ordenada do mais recente
+        para o mais antigo. CPF sem evento recente não aparece.
+      properties:
+        cpf:
+          type: string
+          description: CPF do Colaborador bloqueado, mascarado.
+          example: '***.456.789-**'
+        motivo:
+          type: string
+          description: |
+            Motivo do último bloqueio:
+
+            - `EMAIL_AUSENTE`: o Alterdata não tem e-mail para o CPF.
+            - `EMAIL_INVALIDO`: o e-mail informado não passou na validação.
+            - `EMAIL_COMPARTILHADO`: o mesmo e-mail aparece para outro CPF na view de funcionários.
+          enum: [EMAIL_AUSENTE, EMAIL_INVALIDO, EMAIL_COMPARTILHADO]
+        ocorridoEm:
+          type: string
+          format: date-time
+          description: |
+            Data/hora do evento de bloqueio mais recente para o CPF (ISO 8601 UTC).
+            Vem do `audit_log` (`occurred_at`), não é atualizada por tentativas posteriores
+            que tenham dado certo.
+    Documento:
+      type: object
+      description: |
+        **Documento interno** — metadados da versão atual. O arquivo em si fica como `bytea`
+        no PostgreSQL (ADR 0003) e nunca é devolvido neste schema; use o download para obter os
+        bytes.
+
+        O Documento pertence a uma Filial (`filial`) e a um Departamento canônico. A listagem é
+        escopada pela Filial da sessão e, para quem não é Administrativo, pelo Departamento do
+        Vínculo. Publicar nova versão e consultar histórico exigem Papel Administrativo.
+      properties:
+        id:
+          type: integer
+          description: Identificador interno do Documento. Use em `/documentos/{id}/versoes` e no download.
+          example: 3
+        titulo:
+          type: string
+          description: Título do Documento, informado na publicação. Não precisa ser único.
+          example: Manual do Colaborador
+        departamento:
+          allOf:
+            - $ref: '#/components/schemas/Departamento'
+          description: |
+            Departamento canônico dono do Documento, como resumo `id`/`nome` (sem `ativo`).
+            Define quem vê o Documento naquela Filial.
+        filial:
+          type: string
+          description: |
+            Código da Filial (`empresa`) à qual o Documento pertence. Sempre string.
+            Comparado com a Filial da sessão para autorizar listagem e download.
+          example: '1'
+        versaoAtual:
+          type: integer
+          description: |
+            Número da versão vigente. Começa em `1` e cresce a cada `POST
+            /documentos/{id}/versoes`. É a versão baixada pelo endpoint de download.
+          example: 2
+        filename:
+          type: string
+          description: |
+            Nome do arquivo da versão atual, como enviado (sanitizado para remover barras e
+            quebras de linha). Usado no `Content-Disposition` do download.
+          example: manual.pdf
+        contentType:
+          type: string
+          description: |
+            MIME type detectado/validado no upload (ex.: `application/pdf`). Precisa estar entre
+            os tipos aceitos pelo Portal.
+          example: application/pdf
+        sizeBytes:
+          type: integer
+          description: Tamanho do arquivo da versão atual, em bytes.
+          example: 34567
+        createdAt:
+          type: string
+          format: date-time
+          description: Data/hora de criação do Documento (ISO 8601 UTC), não da versão atual.
+        updatedAt:
+          type: string
+          format: date-time
+          description: |
+            Data/hora da última alteração do Documento (ISO 8601 UTC). Muda ao publicar nova
+            versão, mas não quando há apenas download/listagem.
+    VersaoDocumento:
+      type: object
+      description: |
+        **Versão de Documento** — item do histórico imutável de um Documento. O histórico é
+        ordenado da versão mais nova para a mais antiga.
+
+        Cada versão guarda seus próprios metadados; o binário correspondente fica em `bytea`
+        (ADR 0003) e não é exposto aqui. Não há edição nem remoção de versão: para corrigir,
+        publique uma nova.
+      properties:
+        versao:
+          type: integer
+          description: |
+            Número sequencial da versão, começando em `1`. É único dentro do Documento e nunca
+            é reaproveitado.
+          example: 2
+        filename:
+          type: string
+          description: Nome do arquivo naquela versão (pode diferir entre versões).
+          example: manual-v2.pdf
+        contentType:
+          type: string
+          description: MIME type validado no upload daquela versão.
+          example: application/pdf
+        sizeBytes:
+          type: integer
+          description: Tamanho do arquivo daquela versão, em bytes.
+          example: 35000
+        createdAt:
+          type: string
+          format: date-time
+          description: Data/hora em que a versão foi publicada (ISO 8601 UTC).
+    EventoAuditoria:
+      type: object
+      description: |
+        **Evento de auditoria** — registro append-only de uma ação relevante no Portal
+        (login, mudança de RBAC, publicação de Documento, Concessão, etc.).
+
+        A trilha é consultada por `GET /auditoria`, com filtros de período, usuário, evento e
+        Filial. Não há edição; a única remoção é a purga explícita de eventos com mais de 12
+        meses. `actor` vem mascarado quando é CPF; ações de sistema podem ter `actor: null`.
+      properties:
+        id:
+          type: integer
+          description: Identificador sequencial do evento no `audit_log`. Ordena o desempate por data.
+          example: 900
+        occurredAt:
+          type: string
+          format: date-time
+          description: Data/hora do evento (ISO 8601 UTC). É o campo usado nos filtros `de`/`ate`.
+        event:
+          type: string
+          description: |
+            Nome da ação, em `snake_case` (ex.: `login_sucesso`, `login_falha`,
+            `documento_publicado`, `concessao_manual_criada`, `papel_atualizado`).
+            É o valor do filtro `evento`.
+          example: login_sucesso
+        actor:
+          type: [string, 'null']
+          description: |
+            Quem executou a ação. Quando é CPF, vem mascarado (`***.456.789-**`). `null` em
+            ações de sistema/sem Usuario identificado.
+          example: '***.456.789-**'
+        filial:
+          type: [string, 'null']
+          description: |
+            Filial (`empresa`) relacionada ao evento, quando a ação é escopada por Filial.
+            `null` em eventos globais (ex.: login antes da escolha de Filial).
+          example: '1'
+        details:
+          type: object
+          additionalProperties: true
+          description: |
+            Dados específicos do evento, em JSON livre e variável por `event` (ex.: título e
+            versão em `documento_publicado`; papel e motivo em eventos de Concessão/bloqueio).
+            Não use como contrato estável entre eventos diferentes.

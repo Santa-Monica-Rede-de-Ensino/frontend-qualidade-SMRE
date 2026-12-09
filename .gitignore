@@ -32,3 +32,7 @@ Thumbs.db
 
 # PDFs de trabalho soltos na raiz do FrontEnd (os servidos ficam em FrontEnd/public/)
 /FrontEnd/*.pdf
+
+# Credenciais locais do backend (nunca versionar)
+/backend/cred
+/backend/cookies.txt

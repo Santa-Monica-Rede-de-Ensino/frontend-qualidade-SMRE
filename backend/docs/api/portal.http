@@ -1,0 +1,241 @@
+# Coleção de requisições — Portal do Colaborador
+# Use com VS Code (REST Client), JetBrains HTTP Client ou similar.
+# Ajuste as variáveis abaixo e execute na ordem.
+
+@baseUrl = http://localhost:3000/api/v1
+@cpf = 12345678901
+@senha = uma-senha-bem-longa
+@token = cole-o-access-token-aqui
+@usuarioId = 5
+@papelId = 2
+@documentoId = 1
+@departamentoId = 1
+@cargoId = ZZZG7E24131001202F205BC3637D4D870D
+
+### Health
+GET {{baseUrl}}/health
+
+### Primeiro acesso (envia link ao e-mail do Alterdata)
+POST {{baseUrl}}/auth/primeiro-acesso
+Content-Type: application/json
+
+{ "cpf": "{{cpf}}" }
+
+### Definir senha (token recebido por e-mail)
+POST {{baseUrl}}/auth/primeiro-acesso/senha
+Content-Type: application/json
+
+{ "token": "TOKEN_DO_EMAIL", "senha": "{{senha}}" }
+
+### Recuperação de senha
+POST {{baseUrl}}/auth/recuperacao
+Content-Type: application/json
+
+{ "cpf": "{{cpf}}" }
+
+### Redefinir senha (token recebido por e-mail)
+POST {{baseUrl}}/auth/recuperacao/senha
+Content-Type: application/json
+
+{ "token": "TOKEN_DO_EMAIL", "senha": "{{senha}}" }
+
+### Login (guarda cookie de refresh no cliente)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "cpf": "{{cpf}}", "senha": "{{senha}}" }
+
+### Refresh (usa o cookie httpOnly)
+POST {{baseUrl}}/auth/refresh
+
+### Logout
+POST {{baseUrl}}/auth/logout
+
+### Vínculos do colaborador
+GET {{baseUrl}}/colaborador/vinculos
+Authorization: Bearer {{token}}
+
+### Escolher Filial (use o novo accessToken retornado)
+POST {{baseUrl}}/colaborador/filial
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "empresa": "1" }
+
+### Dados funcionais
+GET {{baseUrl}}/colaborador/dados-funcionais
+Authorization: Bearer {{token}}
+
+### Listar Papéis
+GET {{baseUrl}}/papeis
+Authorization: Bearer {{token}}
+
+### Criar Papel
+POST {{baseUrl}}/papeis
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Leitor", "permissoes": ["documentos"] }
+
+### Editar Papel
+PUT {{baseUrl}}/papeis/{{papelId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Leitor", "permissoes": ["documentos", "colaboradores"] }
+
+### Remover Papel
+DELETE {{baseUrl}}/papeis/{{papelId}}
+Authorization: Bearer {{token}}
+
+### Listar Permissões
+GET {{baseUrl}}/permissoes
+Authorization: Bearer {{token}}
+
+### Criar Permissão (custom)
+POST {{baseUrl}}/permissoes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "relatorios" }
+
+### Listar Regras Funcionais
+GET {{baseUrl}}/regras
+Authorization: Bearer {{token}}
+
+### Criar Regra Funcional
+POST {{baseUrl}}/regras
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "departamentoId": {{departamentoId}}, "cargoId": "{{cargoId}}", "papeis": [{{papelId}}] }
+
+### Editar Regra Funcional
+PUT {{baseUrl}}/regras/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "cargoId": "{{cargoId}}" }
+
+### Remover Regra Funcional
+DELETE {{baseUrl}}/regras/1
+Authorization: Bearer {{token}}
+
+### Referências (Departamentos + Cargos + Filiais para dropdown)
+GET {{baseUrl}}/referencias
+Authorization: Bearer {{token}}
+
+### Departamentos
+GET {{baseUrl}}/referencias/departamentos
+Authorization: Bearer {{token}}
+
+### Cargos com código
+GET {{baseUrl}}/referencias/cargos
+Authorization: Bearer {{token}}
+
+### Filiais
+GET {{baseUrl}}/referencias/filiais
+Authorization: Bearer {{token}}
+
+### Referências incluindo inativos
+GET {{baseUrl}}/referencias/cargos?incluirInativos=true
+Authorization: Bearer {{token}}
+
+### Forçar sincronização do catálogo (admin)
+POST {{baseUrl}}/referencias/sync
+Authorization: Bearer {{token}}
+
+### Listar Usuários (paginado, CPF mascarado)
+GET {{baseUrl}}/usuarios?page=1&perPage=20
+Authorization: Bearer {{token}}
+
+### Detalhe do Usuário
+GET {{baseUrl}}/usuarios/{{usuarioId}}
+Authorization: Bearer {{token}}
+
+### Concessões do Usuário
+GET {{baseUrl}}/usuarios/{{usuarioId}}/concessoes
+Authorization: Bearer {{token}}
+
+### Conceder Papel manualmente (global)
+POST {{baseUrl}}/usuarios/{{usuarioId}}/concessoes/manuais
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "papelId": {{papelId}} }
+
+### Revogar Concessão manual
+DELETE {{baseUrl}}/usuarios/{{usuarioId}}/concessoes/manuais/{{papelId}}
+Authorization: Bearer {{token}}
+
+### Bloquear Usuário
+POST {{baseUrl}}/usuarios/{{usuarioId}}/bloquear
+Authorization: Bearer {{token}}
+
+### Desbloquear Usuário
+POST {{baseUrl}}/usuarios/{{usuarioId}}/desbloquear
+Authorization: Bearer {{token}}
+
+### Apagar Usuário (LGPD)
+DELETE {{baseUrl}}/usuarios/{{usuarioId}}
+Authorization: Bearer {{token}}
+
+### CPFs bloqueados por problema de e-mail
+GET {{baseUrl}}/usuarios/bloqueios-email
+Authorization: Bearer {{token}}
+
+### Publicar Documento (multipart; require arquivo local manual.pdf)
+POST {{baseUrl}}/documentos
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----Boundary
+
+------Boundary
+Content-Disposition: form-data; name="titulo"
+
+Manual do Colaborador
+------Boundary
+Content-Disposition: form-data; name="departamentoId"
+
+{{departamentoId}}
+------Boundary
+Content-Disposition: form-data; name="filial"
+
+1
+------Boundary
+Content-Disposition: form-data; name="arquivo"; filename="manual.pdf"
+Content-Type: application/pdf
+
+< ./manual.pdf
+------Boundary--
+
+### Publicar nova versão
+POST {{baseUrl}}/documentos/{{documentoId}}/versoes
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----Boundary
+
+------Boundary
+Content-Disposition: form-data; name="arquivo"; filename="manual-v2.pdf"
+Content-Type: application/pdf
+
+< ./manual-v2.pdf
+------Boundary--
+
+### Listar Documentos (Filial escolhida no token)
+GET {{baseUrl}}/documentos
+Authorization: Bearer {{token}}
+
+### Baixar versão vigente
+GET {{baseUrl}}/documentos/{{documentoId}}/download
+Authorization: Bearer {{token}}
+
+### Histórico de versões (Administrador)
+GET {{baseUrl}}/documentos/{{documentoId}}/versoes
+Authorization: Bearer {{token}}
+
+### Consultar Auditoria
+GET {{baseUrl}}/auditoria?page=1&perPage=20
+Authorization: Bearer {{token}}
+
+### Auditoria filtrada
+GET {{baseUrl}}/auditoria?evento=login_sucesso&filial=1&de=2026-01-01&ate=2026-12-31
+Authorization: Bearer {{token}}

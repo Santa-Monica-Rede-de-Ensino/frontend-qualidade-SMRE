@@ -1,0 +1,11 @@
+[Unit]
+Description=Portal do Colaborador - sync diario de referencias
+
+[Timer]
+OnCalendar=*-*-* 03:17:00
+Persistent=true
+RandomizedDelaySec=15m
+Unit=portal-referencias-sync.service
+
+[Install]
+WantedBy=timers.target
