@@ -355,9 +355,29 @@
   .fluxo .grande { color: var(--c-fim); }
 
   /* menos peso: "Pronto" centralizado e opção marcada só com contorno, nome na cor e um ✓ pequeno */
-  .fluxo .adicionar.pronto { justify-self: center; width: auto; min-height: 38px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--laranja); color: #fff; font-size: .92rem; box-shadow: 0 4px 12px rgba(245,130,31,.35); }
-  .fluxo .adicionar.pronto::before { content: "✓ "; }
-  .fluxo .adicionar.pronto:hover { filter: brightness(1.06); }
+  .fluxo .adicionar.pronto { justify-self: center; width: auto; min-height: 40px; padding: 0 20px 0 12px; display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 10px; background: #fff7ee; color: #b95a00; font-size: .92rem; box-shadow: 0 0 0 2px var(--laranja), 0 6px 16px rgba(245,130,31,.16); transition: transform .12s, box-shadow .12s; }
+  .fluxo .adicionar.pronto::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--laranja) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+  .fluxo .adicionar.pronto:hover { transform: translateY(-1px); box-shadow: 0 0 0 2px var(--laranja), 0 9px 20px rgba(245,130,31,.26); }
+  .fluxo .adicionar.pronto:active { transform: translateY(0); }
+  /* busca dentro de cada cartão e fluxo completo (oculto até pedir) */
+  .galho .busca { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='9' cy='9' r='5.5' fill='none' stroke='%2398a3ae' stroke-width='2'/%3E%3Cpath d='M13.5 13.5L17 17' stroke='%2398a3ae' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 12px center / 16px no-repeat; padding-left: 36px; }
+  .busca-vazia { color: var(--texto-suave); font-size: .9rem; padding: 6px 0; }
+  .fc-barra { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+  .fc-botao { border: 1.5px solid var(--linha); background: #fff; color: var(--azul); font: inherit; font-weight: 700; font-size: .88rem; border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+  .fc-botao:hover { border-color: var(--azul); }
+  /* fluxo completo: sem moldura, linhas ligam o cartão da etapa direto aos cards escolhidos */
+  .galho.leitura { border: 0; background: none; padding: 0; gap: 0; }
+  .galho.leitura .galho-linha { flex-wrap: wrap; gap: 0; }
+  .liga:has(+ .galho.leitura)::after { display: none; }
+  .ramo { position: relative; padding: 20px 5px; }
+  .ramo::before, .ramo::after { content: ""; position: absolute; left: 0; right: 0; height: 2.5px; background: #8fb3d6; }
+  .ramo::before { top: 0; } .ramo::after { bottom: 0; }
+  .ramo .t, .ramo .b { position: absolute; left: 50%; width: 2.5px; height: 20px; margin-left: -1.25px; background: #8fb3d6; }
+  .ramo .t { top: 0; } .ramo .b { bottom: 0; }
+  .ramo:first-child::before, .ramo:first-child::after { left: 50%; }
+  .ramo:last-child::before, .ramo:last-child::after { right: 50%; }
+  .ramo:only-child::before, .ramo:only-child::after { display: none; }
+  .galho.leitura .opc:disabled { cursor: default; }
   .opc { position: relative; transition: box-shadow .15s; }
   .opc[aria-pressed="true"] { background: #fff; color: var(--texto); box-shadow: 0 0 0 2px var(--cor), 0 6px 16px rgba(0,40,80,.12); }
   .opc[aria-pressed="true"] .opc-nome { color: var(--cor); padding-right: 30px; }
@@ -577,6 +597,7 @@
 
     <!-- 2B · blocos ligados -->
     <section data-tela="ver" data-op="b">
+      <div id="fluxoCompleto"></div>
       <div class="tela-blocos">
         <div class="fluxo" id="fluxo"></div>
       </div>
@@ -789,8 +810,8 @@
           <button class="btn btn-fant" data-cancelar-perfil>Cancelar</button></div>` : ''}`;
   }
 
+  const nomeGrupo = (g, i) => { const p = perfilDe(g); return p ? p.nome : `Grupo ${i + 1}`; };
   function gruposHTML() {
-    const nomeGrupo = (g, i) => { const p = perfilDe(g); return p ? p.nome : `Grupo ${i + 1}`; };
     return `<span>Este documento vai para:</span>` + grupos.map((g, i) => `${i ? '<span class="ou">OU</span>' : ''}
       <span class="grupo ${g === sel ? 'atual' : ''}"><button class="g-nome" data-grupo="${i}">${nomeGrupo(g, i)}<small>${fmt(alcance([g]))}</small></button>
       ${grupos.length > 1 ? `<button class="g-tira" data-tira-grupo="${i}" aria-label="Tirar ${nomeGrupo(g, i)}">×</button>` : ''}</span>`).join('') +
@@ -799,6 +820,34 @@
 
   // ---------- tela 2, opção B: blocos ligados ----------
   let noAberto = 'setores', aberto = null;
+  const termo = { unidades: '', setores: '', cargos: '' };
+  const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const visiveis = d => DIMS[d].itens.filter(i => norm(i).includes(norm(termo[d])));
+  // Com busca ativa, "Selecionar todos" vale só para o que aparece na lista
+  function opcoesHTML(d) {
+    const cor = `var(--c-${d})`, lista = visiveis(d), filtrando = !!norm(termo[d]);
+    const opc = (nome, marcado, attr, conta) => `<button class="opc" style="--cor:${cor}" aria-pressed="${marcado}" data-d="${d}" ${attr}>
+      <span class="opc-nome">${nome}</span><span class="opc-conta"><b>${fmt(conta)}</b> pessoas</span></button>`;
+    if (filtrando && !lista.length) return `<p class="busca-vazia">Nada encontrado para “${termo[d].replace(/</g, '&lt;')}”.</p>`;
+    const todosMarcados = filtrando && lista.every(i => sel[d].has(i));
+    const rotulo = filtrando ? `${todosMarcados ? 'Tirar' : 'Marcar'} ${lista.length === 1 ? 'o encontrado' : 'os ' + lista.length + ' encontrados'}`
+                             : (d === 'unidades' ? 'Selecionar todas' : 'Selecionar todos');
+    const contaTodas = filtrando ? soma(d === 'unidades' ? lista : DIMS.unidades.itens, d === 'setores' ? lista : DIMS.setores.itens, d === 'cargos' ? lista : DIMS.cargos.itens) : TOTAL;
+    const marcadoTodas = filtrando ? todosMarcados : !sel[d].size;
+    return opc(rotulo, marcadoTodas, filtrando ? 'data-todas-busca' : 'data-todas', contaTodas) +
+      lista.map(i => opc(i, sel[d].has(i), `data-i="${i}"`, porItem(d, i))).join('');
+  }
+
+  // ---------- fluxo completo: os mesmos cards coloridos, só os escolhidos, escondido até pedir ----------
+  let fluxoCompletoAberto = false;
+  function fluxoCompletoHTML() {
+    return `<div class="fc-barra"><button class="fc-botao" data-fluxo-completo aria-expanded="${fluxoCompletoAberto}">${fluxoCompletoAberto ? 'Esconder fluxo completo' : 'Ver fluxo completo'}</button></div>`;
+  }
+  function escolhidosHTML(d) {
+    const cor = `var(--c-${d})`;
+    const card = (nome, conta) => `<div class="ramo"><i class="t"></i><button class="opc" style="--cor:${cor}" aria-pressed="true" disabled><span class="opc-nome">${nome}</span><span class="opc-conta"><b>${fmt(conta)}</b> pessoas</span></button><i class="b"></i></div>`;
+    return sel[d].size ? [...sel[d]].map(i => card(i, porItem(d, i))).join('') : card(d === 'unidades' ? 'Todas' : 'Todos', TOTAL);
+  }
   function fluxoHTML() {
     const ordem = ['unidades', 'setores', 'cargos'];
     const cores = { unidades: 'var(--c-unidades)', setores: 'var(--c-setores)', cargos: 'var(--c-cargos)' };
@@ -816,12 +865,10 @@
       const corpo = `<span>Só quem é de:</span>
         <div class="fichas">${escolhidos.map(i => `<span class="ficha" aria-pressed="true">${i}</span>`).join('')}</div>
         <button class="adicionar ${abre ? 'pronto' : ''}" data-abrir="${d}">${abre ? 'Pronto' : '+ adicionar'}</button>`;
-      const opc = (nome, marcado, attr, conta) => `<button class="opc" style="--cor:${cores[d]}" aria-pressed="${marcado}" data-d="${d}" ${attr}>
-        <span class="opc-nome">${nome}</span><span class="opc-conta"><b>${fmt(conta)}</b> pessoas</span></button>`;
-      const galho = !abre ? '' : `<div class="liga"></div><div class="galho">
-        ${d === 'cargos' ? '<input class="busca" placeholder="Buscar cargo">' : ''}
-        <div class="galho-linha">${opc(d === 'unidades' ? 'Selecionar todas' : 'Selecionar todos', !sel[d].size, 'data-todas', TOTAL)}
-        ${DIMS[d].itens.map(i => opc(i, sel[d].has(i), `data-i="${i}"`, porItem(d, i))).join('')}</div></div>`;
+      const leitura = !abre && fluxoCompletoAberto;
+      const galho = leitura ? `<div class="liga"></div><div class="galho leitura"><div class="galho-linha">${escolhidosHTML(d)}</div></div>` : !abre ? '' : `<div class="liga"></div><div class="galho">
+        <input class="busca" data-busca="${d}" value="${termo[d]}" placeholder="Buscar ${DIMS[d].singular}" aria-label="Buscar ${DIMS[d].singular}">
+        <div class="galho-linha" data-opcoes="${d}">${opcoesHTML(d)}</div></div>`;
       html += `<div class="liga"><small>${k === 0 ? 'filtra' : 'e'}</small></div>
         <div class="no ${abre ? 'aberto' : ''}" style="--cor:var(--c-${d})">
           <span class="porta e"></span>
@@ -920,12 +967,21 @@
     document.querySelectorAll('[data-quadro]').forEach(e => e.innerHTML = quadroHTML(e.dataset.quadro));
     document.querySelectorAll('[data-regra]').forEach(e => e.innerHTML = textoRegra());
     document.querySelectorAll('[data-alcance-texto]').forEach(e => e.innerHTML = `<b>${fmt(t)} pessoas</b> · ${textoRegra().replace('Vê quem', 'quem')}`);
+    document.getElementById('fluxoCompleto').innerHTML = fluxoCompletoHTML();
     document.getElementById('fluxo').innerHTML = fluxoHTML();
     document.getElementById('editorNo').innerHTML = editorNoHTML();
     document.getElementById('perfis').innerHTML = perfisHTML();
     if (salvandoPerfil) document.getElementById('nomePerfil').focus();
   }
   document.addEventListener('click', e => {
+    if (e.target.closest('[data-fluxo-completo]')) { fluxoCompletoAberto = !fluxoCompletoAberto; desenhar(); return; }
+    const todasBusca = e.target.closest('[data-todas-busca]');
+    if (todasBusca) {
+      const d = todasBusca.dataset.d, lista = visiveis(d), todos = lista.every(i => sel[d].has(i));
+      lista.forEach(i => todos ? sel[d].delete(i) : sel[d].add(i));
+      if (sel[d].size === DIMS[d].itens.length) sel[d].clear();
+      desenhar(); return;
+    }
     const abrir = e.target.closest('[data-abrir]');
     if (abrir) { aberto = aberto === abrir.dataset.abrir ? null : abrir.dataset.abrir; desenhar(); return; }
     const f = e.target.closest('[data-d]');
@@ -977,9 +1033,10 @@
     if (ir) { estado.tela = ir.dataset.ir; aplicar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   });
   document.addEventListener('input', e => {
-    if (!e.target.matches('.busca')) return;
-    const termo = e.target.value.toLowerCase();
-    e.target.closest('.galho').querySelectorAll('[data-i]').forEach(b => b.hidden = !b.dataset.i.toLowerCase().includes(termo));
+    if (e.target.matches('[data-busca]')) {
+      const d = e.target.dataset.busca; termo[d] = e.target.value;
+      e.target.closest('.galho').querySelector('[data-opcoes]').innerHTML = opcoesHTML(d);
+    }
   });
   document.addEventListener('change', e => {
     if (e.target.matches('input[type=checkbox][data-d]')) {
