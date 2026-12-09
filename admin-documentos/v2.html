@@ -336,6 +336,8 @@
   .no.aberto { max-width: 330px; }
   .galho { width: 100%; border: 2px dashed #8fb3d6; border-radius: 16px; padding: 14px; display: grid; gap: 12px; background: rgba(255,255,255,.7); }
   .galho .busca { max-width: 360px; justify-self: center; background: #fff; }
+  .galho-linha[data-opcoes] { max-height: 320px; overflow-y: auto; padding: 4px; }
+  .galho .funil { justify-self: center; color: var(--texto-suave); font-size: .82rem; }
   .galho-linha { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .opc { width: 138px; display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px rgba(0,40,80,.10), 0 0 0 1.5px var(--linha); cursor: pointer; text-align: left; overflow: hidden; }
   .opc-nome { flex: 1; display: flex; align-items: center; min-height: 46px; padding: 8px 12px; border-top: 6px solid var(--cor); font-weight: 900; font-size: .85rem; }
@@ -822,7 +824,14 @@
   let noAberto = 'setores', aberto = null;
   const termo = { unidades: '', setores: '', cargos: '' };
   const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  const visiveis = d => DIMS[d].itens.filter(i => norm(i).includes(norm(termo[d])));
+  // funil: cada bloco só oferece o que existe depois das escolhas dos blocos de cima
+  const ORDEM = ['unidades', 'setores', 'cargos'];
+  const nivel = (d, x) => ORDEM.indexOf(x) < ORDEM.indexOf(d) ? ativo(x) : DIMS[x].itens;
+  const contaNoFunil = (d, i) => soma(d === 'unidades' ? [i] : nivel(d, 'unidades'), d === 'setores' ? [i] : nivel(d, 'setores'), d === 'cargos' ? [i] : nivel(d, 'cargos'));
+  const baseFunil = d => soma(nivel(d, 'unidades'), nivel(d, 'setores'), nivel(d, 'cargos'));
+  const disponiveis = d => DIMS[d].itens.filter(i => contaNoFunil(d, i) > 0);
+  function podar() { for (const d of ORDEM) for (const i of [...sel[d]]) if (!contaNoFunil(d, i)) sel[d].delete(i); }
+  const visiveis = d => disponiveis(d).filter(i => norm(i).includes(norm(termo[d])));
   // Com busca ativa, "Selecionar todos" vale só para o que aparece na lista
   function opcoesHTML(d) {
     const cor = `var(--c-${d})`, lista = visiveis(d), filtrando = !!norm(termo[d]);
@@ -832,10 +841,10 @@
     const todosMarcados = filtrando && lista.every(i => sel[d].has(i));
     const rotulo = filtrando ? `${todosMarcados ? 'Tirar' : 'Marcar'} ${lista.length === 1 ? 'o encontrado' : 'os ' + lista.length + ' encontrados'}`
                              : (d === 'unidades' ? 'Selecionar todas' : 'Selecionar todos');
-    const contaTodas = filtrando ? soma(d === 'unidades' ? lista : DIMS.unidades.itens, d === 'setores' ? lista : DIMS.setores.itens, d === 'cargos' ? lista : DIMS.cargos.itens) : TOTAL;
+    const contaTodas = filtrando ? soma(d === 'unidades' ? lista : DIMS.unidades.itens, d === 'setores' ? lista : DIMS.setores.itens, d === 'cargos' ? lista : DIMS.cargos.itens) : baseFunil(d);
     const marcadoTodas = filtrando ? todosMarcados : !sel[d].size;
     return opc(rotulo, marcadoTodas, filtrando ? 'data-todas-busca' : 'data-todas', contaTodas) +
-      lista.map(i => opc(i, sel[d].has(i), `data-i="${i}"`, porItem(d, i))).join('');
+      lista.map(i => opc(i, sel[d].has(i), `data-i="${i}"`, contaNoFunil(d, i))).join('');
   }
 
   // ---------- fluxo completo: os mesmos cards coloridos, só os escolhidos, escondido até pedir ----------
@@ -851,7 +860,7 @@
   function fluxoHTML() {
     const ordem = ['unidades', 'setores', 'cargos'];
     const cores = { unidades: 'var(--c-unidades)', setores: 'var(--c-setores)', cargos: 'var(--c-cargos)' };
-    let passa = TOTAL, html = `
+    podar(); let passa = TOTAL, html = `
       <div class="no"><div class="no-cab" style="--h:var(--h-doc);--f:var(--f-doc)">📄 Documento</div>
         <div class="no-corpo"><b style="color:var(--texto)">Manual do Coordenador Pedagógico 2027</b><span>Todos os colaboradores</span>
         <div class="no-conta"><b>${fmt(TOTAL)}</b> pessoas</div></div><span class="porta s"></span></div>`;
@@ -868,7 +877,7 @@
       const leitura = !abre && fluxoCompletoAberto;
       const galho = leitura ? `<div class="liga"></div><div class="galho leitura"><div class="galho-linha">${escolhidosHTML(d)}</div></div>` : !abre ? '' : `<div class="liga"></div><div class="galho">
         <input class="busca" data-busca="${d}" value="${termo[d]}" placeholder="Buscar ${DIMS[d].singular}" aria-label="Buscar ${DIMS[d].singular}">
-        <div class="galho-linha" data-opcoes="${d}">${opcoesHTML(d)}</div></div>`;
+        ${d === 'unidades' ? '' : `<small class="funil">${disponiveis(d).length} de ${DIMS[d].itens.length} ${DIMS[d].titulo.toLowerCase()} existem com o que você já escolheu</small>`}<div class="galho-linha" data-opcoes="${d}">${opcoesHTML(d)}</div></div>`;
       html += `<div class="liga"><small>${k === 0 ? 'filtra' : 'e'}</small></div>
         <div class="no ${abre ? 'aberto' : ''}" style="--cor:var(--c-${d})">
           <span class="porta e"></span>
@@ -979,7 +988,7 @@
     if (todasBusca) {
       const d = todasBusca.dataset.d, lista = visiveis(d), todos = lista.every(i => sel[d].has(i));
       lista.forEach(i => todos ? sel[d].delete(i) : sel[d].add(i));
-      if (sel[d].size === DIMS[d].itens.length) sel[d].clear();
+      if (sel[d].size === disponiveis(d).length) sel[d].clear();
       desenhar(); return;
     }
     const abrir = e.target.closest('[data-abrir]');
@@ -988,7 +997,7 @@
     if (f && f.tagName === 'BUTTON') {
       const d = f.dataset.d;
       if ('todas' in f.dataset) sel[d].clear(); else sel[d].has(f.dataset.i) ? sel[d].delete(f.dataset.i) : sel[d].add(f.dataset.i);
-      if (sel[d].size === DIMS[d].itens.length) sel[d].clear();
+      if (sel[d].size === disponiveis(d).length) sel[d].clear();
       desenhar(); return;
     }
     const perfil = e.target.closest('[data-perfil]');
@@ -1041,7 +1050,7 @@
   document.addEventListener('change', e => {
     if (e.target.matches('input[type=checkbox][data-d]')) {
       const { d, i } = e.target.dataset; e.target.checked ? sel[d].add(i) : sel[d].delete(i);
-      if (sel[d].size === DIMS[d].itens.length) sel[d].clear();
+      if (sel[d].size === disponiveis(d).length) sel[d].clear();
       desenhar();
     }
     if (e.target.matches('[data-ver-como]')) { verComo = +e.target.value; desenhar(); }
