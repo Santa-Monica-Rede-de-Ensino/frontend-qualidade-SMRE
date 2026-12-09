@@ -1,71 +1,78 @@
 import React, { useState, useContext } from "react";
+import { Link, Navigate } from "react-router-dom";
 
 import { AuthContext } from "../../contexts/auth";
-import { Link } from "react-router-dom";
+import { AUTH_NOVO } from "../../config/auth";
+import { mensagemDeErro } from "../../services/apiPortal";
+import TelaVidro from "./TelaVidro";
+import CampoSenha from "./CampoSenha";
+import { formatarCpf, cpfCompleto, soDigitos } from "./cpf";
+import "./styles.css";
 
-import './styles.css';
-
-import imglogo from '../../img/logomarca.png'
-
-import imgentrada from '../../img/teste.jpg'
-
-
-
+const LINK_PRIMEIRO_ACESSO = AUTH_NOVO ? "/primeiro-acesso" : "/enviaReset";
+const LINK_ESQUECI = AUTH_NOVO ? "/recuperacao" : "/enviaReset";
 
 const LoginPage = () => {
-    const { authenticated, login } = useContext(AuthContext);
+    const { login, authenticated } = useContext(AuthContext);
 
     const [cpf, setCPF] = useState("");
     const [password, setPassword] = useState("");
+    const [enviando, setEnviando] = useState(false);
+    const [erro, setErro] = useState("");
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        login(cpf, password);
+        if (!AUTH_NOVO) {
+            login(cpf, password);
+            return;
+        }
+
+        if (!cpfCompleto(cpf)) return setErro("Informe os 11 números do CPF.");
+        if (!password) return setErro("Informe a senha.");
+
+        setErro("");
+        setEnviando(true);
+        try {
+            await login(soDigitos(cpf), password);
+        } catch (error) {
+            setErro(mensagemDeErro(error));
+            setEnviando(false);
+        }
     };
 
+    if (AUTH_NOVO && authenticated) return <Navigate to="/" replace />;
 
     return (
+        <TelaVidro
+            onSubmit={handleSubmit}
+            rodape={<>Primeiro acesso? <Link to={LINK_PRIMEIRO_ACESSO}>Faça seu cadastro</Link></>}
+        >
+            <div className="lv-caixa">
+                <input
+                    className="lv-campo"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="username"
+                    name="cpf"
+                    placeholder="CPF"
+                    aria-label="CPF"
+                    value={cpf}
+                    onChange={(e) => setCPF(AUTH_NOVO ? formatarCpf(e.target.value) : e.target.value)}
+                />
+            </div>
+            <CampoSenha value={password} onChange={(e) => setPassword(e.target.value)} />
 
-        <div className="main">
-            <div className="overlay"></div>
+            {erro && <p className="lv-erro" role="alert">{erro}</p>}
 
-
-            <img src={imgentrada} autoPlay loop muted />
-
-            <div className="content">
-                <div className="login1" id="login">
-
-                    <form className="form-signin" onSubmit={handleSubmit}>
-
-                        <img className="logomarca" src={imglogo} autoPlay loop muted />
-
-                        <div className="form-floating">
-                            <label htmlFor="cpf" for="floatingInput" className="control-label" >CPF</label>
-                            <input type="cpf" className="form-control" name="cpf" id="cpf" placeholder="cpf" value={cpf} onChange={(e) => setCPF(e.target.value)} />
-                        </div>
-                        <div className="form-floating">
-                            <label htmlFor="password" for="floatingPassword" className="control-label">Senha</label>
-                            <input type="password" className="form-control form-control-sm" name="password" id="password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
-                        </div>
-                        <div className="links">
-                        <br></br>
-                            <Link to="/enviaReset" className="mx-3">Novo Cadastro</Link>
-                            <Link to="/enviaReset" className="mx-3">Resetar Senha</Link>
-                        </div>
-                        <div className="actions">
-                            <button type="submit" className="btn btn-outline-primary btn-lg btn-banner" id="button">Entrar</button>
-                        </div>
-
-                    </form>
-
-                </div>
+            <div className="lv-esqueci">
+                <Link to={LINK_ESQUECI}>Esqueci minha senha</Link>
             </div>
 
-
-
-        </div>
+            <button type="submit" className="lv-botao" disabled={enviando}>
+                {enviando ? "Entrando…" : "Entrar"}
+            </button>
+        </TelaVidro>
     );
-
 };
 
-export default LoginPage
+export default LoginPage;

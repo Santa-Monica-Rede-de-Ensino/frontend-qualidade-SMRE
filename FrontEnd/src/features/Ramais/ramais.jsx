@@ -1,3 +1,4 @@
+import { useFuncionario } from "../../contexts/useFuncionario";
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Tabs, Tab, Container, Table } from 'react-bootstrap';
@@ -103,7 +104,7 @@ function Ramais() {
     const [unidadeAtiva, setUnidadeAtiva] = useState(null);
     const navigate = useNavigate();
 
-    const funcionario = JSON.parse(localStorage.getItem('user'));
+    const funcionario = useFuncionario();
 
     useEffect(() => {
         if (!funcionario || !funcionario[0]) {
@@ -114,6 +115,7 @@ function Ramais() {
         }
         (async () => {
             try {
+                if (!funcionario[0].cpf) return;
                 const resultado = await busca_foto(funcionario[0].cpf);
                 setFoto(resultado.data);
             } catch (error) {

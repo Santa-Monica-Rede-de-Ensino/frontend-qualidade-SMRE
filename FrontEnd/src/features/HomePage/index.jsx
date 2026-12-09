@@ -1,3 +1,4 @@
+import { useFuncionario } from "../../contexts/useFuncionario";
 import React, { useState, useEffect, useContext } from "react";
 
 import { AuthContext } from "../../contexts/auth";
@@ -25,7 +26,7 @@ const schema = yup.object({}).required();
 
 const Homepage = () => {
 
-    const funcionario = JSON.parse(localStorage.getItem("user"));
+    const funcionario = useFuncionario();
 
     const { authenticated, logout } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -45,6 +46,7 @@ const Homepage = () => {
         }
         (async () => {
             try {
+                if (!funcionario[0].cpf) return;
                 const resultado = await busca_foto(funcionario[0].cpf);
                 setFoto(resultado.data);
             } catch (error) {

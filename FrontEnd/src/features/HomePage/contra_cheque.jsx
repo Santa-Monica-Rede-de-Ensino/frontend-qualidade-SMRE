@@ -1,3 +1,4 @@
+import { useFuncionario } from "../../contexts/useFuncionario";
 import React, { useState, useEffect, useContext } from "react";
 
 import { AuthContext } from "../../contexts/auth";
@@ -24,7 +25,7 @@ const schema = yup.object({}).required();
 
 const ContraCheque = () => {
 
-    const funcionario = JSON.parse(localStorage.getItem("user"));
+    const funcionario = useFuncionario();
 
     const { authenticated, logout } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -45,6 +46,10 @@ const ContraCheque = () => {
         }
         (async () => {
             try {
+                if (!funcionario[0].cpf) {
+                    toast.info("Contra-cheque ainda não está disponível no login novo.");
+                    return;
+                }
                 const resultado = await lista_proventos(funcionario[0].cpf);
                 setComprovantes(Array.isArray(resultado) ? resultado : []);
             } catch (error) {
@@ -53,6 +58,7 @@ const ContraCheque = () => {
         })();
         (async () => {
             try {
+                if (!funcionario[0].cpf) return;
                 const resultado = await busca_foto(funcionario[0].cpf);
                 setFoto(resultado.data);
             } catch (error) {
