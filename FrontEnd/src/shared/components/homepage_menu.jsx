@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { PartyPopper, HeartPulse, FileText, Palmtree, Receipt, BadgeCheck, Phone, MonitorCheck, BookOpen } from 'lucide-react';
+import { PartyPopper, HeartPulse, FileText, Palmtree, Receipt, BadgeCheck, Phone, MonitorCheck, BookOpen, LogOut } from 'lucide-react';
 import { emProducao } from '../../config/fase';
+import { AUTH_NOVO } from '../../config/auth';
+import { AuthContext } from '../../contexts/authContexto';
 import { linkEmConstrucao } from '../lib/linkEmConstrucao';
 import './menu.css';
 
@@ -24,6 +26,7 @@ const ITENS_MENU = [
 export const itensMenuVisiveis = () => ITENS_MENU.filter((botao) => !(emProducao && botao.ocultoEmProducao));
 
 function Menu({ foto, nome }) {
+    const { logout } = useContext(AuthContext) || {};
     const [fotoComErro, setFotoComErro] = useState(false);
     const fotoValida = typeof foto === 'string' && foto.length > 100 && !fotoComErro;
     const fotoSrc = fotoValida && (foto.startsWith('data:image') ? foto : `data:image/jpeg;base64,${foto}`);
@@ -95,10 +98,15 @@ function Menu({ foto, nome }) {
                                     </>
                                 )} */}
 
-                                {/* <NavDropdown.Divider />
-                                <NavDropdown.Item href="/login" className="text-danger">
-                                    <i className="fa-solid fa-right-from-bracket me-2"></i> Sair
-                                </NavDropdown.Item> */}
+                                {AUTH_NOVO && logout && (
+                                    <>
+                                        <NavDropdown.Divider />
+                                        <NavDropdown.Item as="button" type="button" className="text-danger" onClick={logout}>
+                                            <LogOut size={15} strokeWidth={1.8} style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
+                                            SAIR
+                                        </NavDropdown.Item>
+                                    </>
+                                )}
                             </NavDropdown>
 
                         </Nav>

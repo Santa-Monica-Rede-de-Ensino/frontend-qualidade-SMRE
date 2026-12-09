@@ -45,6 +45,7 @@ não importa nada de `features`.
 | Variável | Para que |
 |---|---|
 | `REACT_APP_BACKEND` | Endereço da API. O padrão do `.env.example` é o backend de produção. |
+| `REACT_APP_AUTH` | `novo` liga o login da API nova. Detalhes e outras variáveis em [docs/login.md](docs/login.md). |
 
 O `.env` não vai para o Git e só é lido quando o `npm start` ou o build começa. Um build feito
 sem ele sai sem backend, e o login para de funcionar.

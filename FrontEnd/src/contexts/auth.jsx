@@ -1,4 +1,4 @@
-import React, { useState, useEffect, createContext } from "react";
+import React, { useState, useEffect } from "react";
 
 import { useNavigate } from "react-router-dom";
 
@@ -6,9 +6,14 @@ import { api, createSession } from "../services/api";
 
 import { toast } from 'react-toastify';
 
-export const AuthContext = createContext();
+import { AuthContext } from "./authContexto";
+import { AuthProviderNovo } from "./authNovo";
+import { AUTH_NOVO } from "../config/auth";
 
-export const AuthProvider = ({ children }) => {
+// As telas importam o contexto daqui.
+export { AuthContext };
+
+const AuthProviderAntigo = ({ children }) => {
     const navigate = useNavigate();
 
     const [user, setUser] = useState(null);
@@ -73,3 +78,5 @@ export const AuthProvider = ({ children }) => {
         </AuthContext.Provider>
     );
 };
+
+export const AuthProvider = AUTH_NOVO ? AuthProviderNovo : AuthProviderAntigo;

@@ -1,0 +1,187 @@
+.lv-tela {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 0;
+    background: linear-gradient(to bottom right, #005fa3, #006cb5 50%, #00a6e4);
+}
+.lv-tela,
+.lv-tela * { box-sizing: border-box; font-family: 'Lato', sans-serif; }
+
+.lv-folhas { position: absolute; right: 0; bottom: 0; height: 100%; aspect-ratio: 0.56 / 1; }
+.lv-conjunto { position: relative; width: 360px; max-width: calc(100% - 32px); }
+
+/* Luzes atrás do cartão: dão ao vidro o que desfocar */
+.lv-luz {
+    position: absolute;
+    pointer-events: none;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0,166,228,.85), rgba(0,166,228,.32) 55%, transparent);
+}
+.lv-luz-1 { width: 78%; left: -18%; top: 4%; }
+.lv-luz-2 {
+    width: 64%;
+    right: -14%;
+    bottom: 2%;
+    background: radial-gradient(closest-side, rgba(128,210,241,.70), rgba(0,166,228,.25) 55%, transparent);
+}
+
+.lv-cartao {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    border-radius: 24px;
+    color: #fff;
+    text-align: center;
+    background:
+        linear-gradient(115deg, transparent 16%, rgba(255,255,255,.14) 28%, rgba(255,255,255,.04) 37%,
+            transparent 45%, transparent 60%, rgba(255,255,255,.07) 65%, transparent 70%),
+        linear-gradient(160deg, rgba(0,166,228,.14), rgba(0,64,107,.30) 55%, rgba(0,48,80,.26));
+    -webkit-backdrop-filter: blur(28px) saturate(140%);
+    backdrop-filter: blur(28px) saturate(140%);
+    box-shadow: 0 24px 60px rgba(0,40,70,.40), inset 0 0 0 3px rgba(0,40,70,.22),
+        inset 0 0 40px rgba(0,166,228,.08);
+}
+/* Aresta de vidro: a máscara recorta o miolo e deixa só a moldura */
+.lv-cartao::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    padding: 1.5px;
+    background: linear-gradient(155deg, rgba(255,255,255,.65), rgba(255,255,255,.14) 30%,
+        rgba(255,255,255,.05) 60%, rgba(255,255,255,.35));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+.lv-topo {
+    padding: clamp(18px, 3.6vh, 32px) 24px clamp(14px, 2.8vh, 24px);
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.lv-tela img.lv-logo {
+    display: block;
+    width: auto;
+    height: clamp(52px, 10vh, 84px);
+    margin: 0 auto clamp(10px, 1.8vh, 16px);
+}
+.lv-titulo { margin: 0; font-size: clamp(16px, 2.4vh, 19px); font-weight: 700; }
+.lv-corpo { padding: clamp(18px, 3.4vh, 30px) 34px clamp(14px, 2.6vh, 22px); }
+.lv-rodape {
+    margin: 0;
+    padding: clamp(12px, 2.2vh, 18px) 24px clamp(14px, 2.6vh, 22px);
+    border-top: 1px solid rgba(255,255,255,.10);
+    font-size: 13px;
+    color: rgba(255,255,255,.85);
+}
+.lv-tela a { color: #fff; text-decoration: none; }
+.lv-tela a:hover { text-decoration: underline; }
+.lv-rodape a { font-weight: 700; }
+
+.lv-caixa { position: relative; margin-bottom: clamp(12px, 2.2vh, 18px); }
+.lv-campo {
+    width: 100%;
+    height: clamp(42px, 6.4vh, 50px);
+    padding: 0 46px 0 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    color: #fff;
+    outline: none;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.34);
+    transition: background .2s, border-color .2s;
+}
+.lv-campo::placeholder { color: rgba(255,255,255,.88); }
+.lv-campo:focus {
+    background: rgba(255,255,255,.22);
+    border-color: rgba(255,255,255,.75);
+    box-shadow: 0 0 0 3px rgba(255,255,255,.14);
+}
+.lv-olho {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    opacity: .8;
+    display: grid;
+    place-items: center;
+}
+.lv-olho:hover,
+.lv-olho[aria-pressed="true"] { opacity: 1; }
+
+.lv-esqueci { text-align: right; margin: 0 4px clamp(14px, 2.6vh, 22px); font-size: 13px; }
+
+.lv-botao {
+    width: 100%;
+    height: clamp(42px, 6.4vh, 50px);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    /* Laranja forte da logo: o laranja claro não dá contraste com letra branca */
+    background: #e85008;
+    color: #fff;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: .02em;
+    transition: background .2s;
+}
+.lv-botao:hover:not(:disabled) { background: #d14607; }
+.lv-botao:disabled { opacity: .7; cursor: progress; }
+.lv-botao-link { display: flex; align-items: center; justify-content: center; }
+.lv-tela a.lv-botao-link:hover { text-decoration: none; }
+
+.lv-aviso { margin: 0 4px clamp(14px, 2.6vh, 20px); font-size: 14px; line-height: 1.45; color: rgba(255,255,255,.92); }
+/* Fundo escuro translúcido: o vermelho puro não passa no contraste sobre o vidro azul */
+.lv-erro {
+    margin: 0 0 clamp(12px, 2.2vh, 16px);
+    padding: 9px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    background: rgba(120,20,10,.45);
+    border: 1px solid rgba(255,180,160,.55);
+}
+.lv-link { padding: 0; border: none; background: none; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.lv-link:hover { text-decoration: underline; }
+.lv-opcao {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 12px 18px;
+    border-radius: 18px;
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.34);
+    transition: background .2s, border-color .2s;
+}
+.lv-opcao span { font-size: 13px; color: rgba(255,255,255,.85); }
+.lv-opcao:hover:not(:disabled) { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.75); }
+.lv-opcao:disabled { opacity: .6; cursor: progress; }
+.lv-botao:focus-visible,
+.lv-opcao:focus-visible,
+.lv-link:focus-visible,
+.lv-olho:focus-visible,
+.lv-tela a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* 16px no campo evita o zoom automático do iPhone */
+@media (max-width: 480px) {
+    .lv-campo, .lv-botao { height: 50px; }
+    .lv-campo { font-size: 16px; }
+    .lv-corpo { padding: 26px 22px 20px; }
+}

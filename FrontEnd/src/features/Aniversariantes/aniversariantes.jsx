@@ -1,3 +1,4 @@
+import { useFuncionario } from "../../contexts/useFuncionario";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Container, Table, Dropdown } from 'react-bootstrap';
@@ -228,7 +229,7 @@ function Aniversariantes() {
     const controleRef = useRef(null);
     const navigate = useNavigate();
 
-    const funcionario = JSON.parse(localStorage.getItem('user'));
+    const funcionario = useFuncionario();
 
     useEffect(() => {
         if (!funcionario || !funcionario[0]) {
@@ -239,6 +240,7 @@ function Aniversariantes() {
         }
         (async () => {
             try {
+                if (!funcionario[0].cpf) return;
                 const resultado = await busca_foto(funcionario[0].cpf);
                 setFoto(resultado.data);
             } catch (error) {
