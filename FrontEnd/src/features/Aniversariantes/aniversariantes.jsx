@@ -11,8 +11,8 @@ const NIVER_URL = 'https://auto.smrede.tec.br/webhook/niver/';
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
-// O cadastro do RH usa "Centro Administrativo"; o nome oficial exibido é "Central Administrativa".
-const NOMES_UNIDADES = { 'Centro Administrativo': 'Central Administrativa' };
+// Nome no cadastro do RH -> nome oficial exibido no Portal.
+const NOMES_UNIDADES = { 'Centro Administrativo': 'Central Administrativa', Upiara: 'Central Manutenção' };
 
 const ORDEM_FIXA = ['Central Administrativa'];
 

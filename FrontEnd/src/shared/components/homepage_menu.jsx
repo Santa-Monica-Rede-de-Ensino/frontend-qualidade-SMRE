@@ -3,7 +3,6 @@ import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { PartyPopper, HeartPulse, FileText, Palmtree, Receipt, BadgeCheck, Phone, MonitorCheck, BookOpen, LogOut } from 'lucide-react';
 import { emProducao } from '../../config/fase';
-import { AUTH_NOVO } from '../../config/auth';
 import { AuthContext } from '../../contexts/authContexto';
 import { linkEmConstrucao } from '../lib/linkEmConstrucao';
 import './menu.css';
@@ -98,7 +97,7 @@ function Menu({ foto, nome }) {
                                     </>
                                 )} */}
 
-                                {AUTH_NOVO && logout && (
+                                {logout && (
                                     <>
                                         <NavDropdown.Divider />
                                         <NavDropdown.Item as="button" type="button" className="text-danger" onClick={logout}>

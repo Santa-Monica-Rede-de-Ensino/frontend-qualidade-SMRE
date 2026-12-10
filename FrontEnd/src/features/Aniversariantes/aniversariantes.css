@@ -418,13 +418,13 @@
 
 .aniversariantes-td-dia {
     color: #006CB5;
-    font-weight: 800;
+    font-weight: 400;
     white-space: nowrap;
 }
 
 .aniversariantes-td-nome {
     color: #0d3a5c;
-    font-weight: 700;
+    font-weight: 400;
 }
 
 .aniversariantes-unidade-mobile {
@@ -494,6 +494,6 @@
         margin-top: 2px;
         color: #6c7a89;
         font-size: 0.72rem;
-        font-weight: 600;
+        font-weight: 400;
     }
 }
