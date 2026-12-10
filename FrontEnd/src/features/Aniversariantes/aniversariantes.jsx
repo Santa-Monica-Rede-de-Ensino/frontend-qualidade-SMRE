@@ -180,14 +180,12 @@ function TabelaAniversariantes({ itens, mostrarUnidade, hoje }) {
             <colgroup>
                 <col className="aniversariantes-col-dia" />
                 <col className="aniversariantes-col-nome" />
-                <col className="aniversariantes-col-setor" />
                 {mostrarUnidade && <col className="aniversariantes-col-unidade" />}
             </colgroup>
             <thead>
                 <tr>
                     <th>Dia</th>
                     <th>Nome</th>
-                    <th>Setor</th>
                     {mostrarUnidade && <th className="aniversariantes-th-unidade">Unidade</th>}
                 </tr>
             </thead>
@@ -204,7 +202,6 @@ function TabelaAniversariantes({ itens, mostrarUnidade, hoje }) {
                                 {item.nome}
                                 {mostrarUnidade && <span className="aniversariantes-unidade-mobile">{item.unidade}</span>}
                             </td>
-                            <td>{item.setor}</td>
                             {mostrarUnidade && <td className="aniversariantes-td-unidade">{item.unidade}</td>}
                         </tr>
                     );
@@ -327,9 +324,7 @@ function Aniversariantes() {
         return ordenarPorDia(
             dados.filter((d) =>
                 (unidadesSelecionadas === null || unidadesSelecionadas.includes(d.unidade)) &&
-                (!buscando ||
-                    normalizar(d.nome).includes(alvo) ||
-                    normalizar(d.setor).includes(alvo))
+                (!buscando || normalizar(d.nome).includes(alvo))
             )
         );
     }, [dados, busca, buscando, unidadesSelecionadas]);
@@ -361,7 +356,7 @@ function Aniversariantes() {
                         <input
                             type="text"
                             className="aniversariantes-busca-input"
-                            placeholder="Buscar por nome ou setor..."
+                            placeholder="Buscar por nome..."
                             value={busca}
                             onChange={(e) => setBusca(e.target.value)}
                         />

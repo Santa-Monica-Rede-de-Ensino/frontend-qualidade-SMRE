@@ -39,6 +39,11 @@ export const envia_CC = async (n_id) => {
   return resultado;
 };
 
+export const baixa_CC = async (n_id) => {
+  const resultado = await api.get(`/downloadCC/${n_id}`, { responseType: "blob" });
+  return resultado.data;
+};
+
 export const lista_proventos = async (n_cpf) => {
   const resultado = await api.post("/lista_proventos", { cpf: n_cpf });
   return resultado.data;

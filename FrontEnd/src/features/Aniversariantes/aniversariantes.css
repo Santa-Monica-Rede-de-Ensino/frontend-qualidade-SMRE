@@ -389,8 +389,7 @@
 }
 
 .aniversariantes-col-dia { width: 12%; }
-.aniversariantes-col-nome { width: 42%; }
-.aniversariantes-col-setor { width: 30%; }
+.aniversariantes-col-nome { width: auto; }
 .aniversariantes-col-unidade { width: 16%; }
 
 .aniversariantes-tabela thead {

@@ -119,31 +119,19 @@ const areaDetails = {
         titulo: 'QUALIDADE',
         objetivo: (
             <div className="qualidade-texto-politica">
-                <p>A Política da Qualidade do Santa Mônica Rede de Ensino atribui-se à nossa missão, sendo assim, buscamos integralmente a satisfação das famílias e alunos, o aperfeiçoamento da qualidade dos nossos serviços através da melhoria contínua dos nossos processos, da confiabilidade e segurança da informação e cumprindo com a responsabilidade social e ambiental, sempre respeitando as diferenças.</p>
-                <p>A área da Qualidade tem como principal objetivo assegurar que os serviços e processos atendam aos requisitos definidos e às expectativas dos alunos e famílias, promovendo a melhoria contínua.</p>
+                <p>A área da Qualidade tem como objetivo promover a padronização, a melhoria contínua e a eficiência dos processos do SMREDE, assegurando o atendimento aos requisitos institucionais e às expectativas dos alunos, famílias e demais partes interessadas.</p>
+                <p>Por meio do mapeamento, documentação, monitoramento e aperfeiçoamento dos processos, a área apoia gestores e equipes na construção de uma cultura de excelência, contribuindo para resultados consistentes e para a qualidade dos serviços educacionais oferecidos pela instituição.</p>
             </div>
         ),
         organogramaSvg: 'qualidade.svg',
         documentos: [
-            { eventKey: '0', titulo: 'PE.01-1.1 - Macroprocessos', corpo: <p>Conteúdo do documento PE.01-1.1 - Macroprocessos</p> },
-            { eventKey: '1', titulo: 'PE.01-1.1.1 - Política da Qualidade', corpo: <p>Conteúdo do documento PE.01-1.1.1 - Política da Qualidade</p> },
             {
-                eventKey: '2',
-                titulo: 'PE.01-1.2.1 - Controle de Informação Documentada',
-                corpo: (
-                    <>
-                        <p>Este documento regulamenta os critérios do processo <strong>PG.01-1.2.1 IP - Controle de Informação Documentada</strong>, relacionado à área da Qualidade, com o objetivo de determinar a metodologia para criação, emissão, aprovação, revisão e controle da informação documentada provida e mantida (documentos) pelo Sistema de Gestão da Qualidade (SGQ), bem como, demonstrar a sistemática aplicada para identificar, armazenar, proteger, recuperar, tempo de reter e disponibilizar o SGQ e seus registros.</p>
-                        <p>O processo se aplica à área da Qualidade, como executor das atividades e aos Facilitadores, Gestores de Processos e a Alta Direção, como responsáveis pela elaboração, auxílio e análise crítica dos documentos.</p>
-                        <Button className="btn-visualizar-doc">
-                            VISUALIZAR DOCUMENTO <i className="fa-solid fa-angles-right"></i>
-                        </Button>
-                        <div style={{ clear: 'both' }}></div>
-                    </>
-                ),
+                eventKey: '0',
+                titulo: 'PE.01-1.1 - Política da Qualidade',
+                corpo: <p>A <strong>Política da Qualidade</strong> orienta os princípios e diretrizes que fortalecem a excelência em nossas atividades. Ela é um dos principais instrumentos de direcionamento do <strong>Sistema de Gestão da Qualidade (SGQ SMREDE)</strong> e traduz, de forma clara, o compromisso da instituição com a qualidade, servindo como referência e orientação a todos os colaboradores.</p>,
             },
-            { eventKey: '3', titulo: 'PE.01-1.2.1.5 IT - Elaborar fluxo de processos', corpo: <p>Conteúdo do documento PE.01-1.2.1.5 IT - Elaborar fluxo de processos</p> },
         ],
-        defaultDocKey: '2',
+        defaultDocKey: '0',
         subareas: null,
     },
     gov: {

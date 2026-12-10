@@ -4,7 +4,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../../contexts/auth";
 import { useNavigate } from "react-router-dom";
 
-import { lista_proventos, envia_CC, busca_foto } from "../../services/api";
+import { lista_proventos, envia_CC, baixa_CC, busca_foto } from "../../services/api";
 
 import { toast } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
@@ -75,7 +75,14 @@ const ContraCheque = () => {
         return (
             <tr key={item.id}>
                 <td>{item.id}</td>
-                <td><Button onClick={() => enviaCC(item.id)}><i className="fa-regular fa-envelope"></i></Button></td>
+                <td>
+                    <Button onClick={() => enviaCC(item.id)} title="Enviar por e-mail" aria-label="Enviar por e-mail">
+                        <i className="fa-regular fa-envelope"></i>
+                    </Button>{' '}
+                    <Button onClick={() => baixaCC(item)} title="Baixar PDF" aria-label="Baixar PDF">
+                        <i className="fa-solid fa-download"></i>
+                    </Button>
+                </td>
                 <td>{item.nome}</td>
                 <td>{item.matricula}</td>
                 <td>{item.tipo_doc}</td>
@@ -91,6 +98,19 @@ const ContraCheque = () => {
             toast.success("Comprovante enviado.");
         } catch (error) {
             toast.error("Erro ao enviar E-mail.");
+        }
+    };
+
+    const baixaCC = async ({ id, tipo_doc, ano_ref, mes_ref }) => {
+        try {
+            const url = URL.createObjectURL(await baixa_CC(id));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `contracheque_${tipo_doc}${ano_ref}${mes_ref}.pdf`;
+            link.click();
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            toast.error("Erro ao baixar o documento.");
         }
     };
 
