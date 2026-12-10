@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/frontend-qualidade-SMRE/previa/static/css/main.06f7f80e.css",
-    "main.js": "/frontend-qualidade-SMRE/previa/static/js/main.ee90cb64.js",
+    "main.js": "/frontend-qualidade-SMRE/previa/static/js/main.f11a0c0b.js",
     "static/js/27.9b9280a3.chunk.js": "/frontend-qualidade-SMRE/previa/static/js/27.9b9280a3.chunk.js",
     "static/media/leozinho-avatar.png": "/frontend-qualidade-SMRE/previa/static/media/leozinho-avatar.c074ad0a33795792ebc2.png",
     "static/media/logomarca.png": "/frontend-qualidade-SMRE/previa/static/media/logomarca.c3aa2d6442ba78913451.png",
@@ -12,6 +12,6 @@
   },
   "entrypoints": [
     "static/css/main.06f7f80e.css",
-    "static/js/main.ee90cb64.js"
+    "static/js/main.f11a0c0b.js"
   ]
 }
