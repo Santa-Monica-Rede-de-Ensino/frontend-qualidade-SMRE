@@ -1,17 +1,17 @@
 {
   "files": {
-    "main.css": "/frontend-qualidade-SMRE/beta/static/css/main.9979d959.css",
-    "main.js": "/frontend-qualidade-SMRE/beta/static/js/main.155c6939.js",
+    "main.css": "/frontend-qualidade-SMRE/beta/static/css/main.42b5c611.css",
+    "main.js": "/frontend-qualidade-SMRE/beta/static/js/main.bb45c695.js",
     "static/js/27.9b9280a3.chunk.js": "/frontend-qualidade-SMRE/beta/static/js/27.9b9280a3.chunk.js",
+    "static/media/teste.jpg": "/frontend-qualidade-SMRE/beta/static/media/teste.ee9c25c6ee5da7f3e97c.jpg",
     "static/media/leozinho-avatar.png": "/frontend-qualidade-SMRE/beta/static/media/leozinho-avatar.c074ad0a33795792ebc2.png",
     "static/media/logomarca.png": "/frontend-qualidade-SMRE/beta/static/media/logomarca.c3aa2d6442ba78913451.png",
-    "static/media/logo-branco.png": "/frontend-qualidade-SMRE/beta/static/media/logo-branco.18af27863c180e9f42f1.png",
     "static/media/SMRE_logo_negativo.png": "/frontend-qualidade-SMRE/beta/static/media/SMRE_logo_negativo.b4b54e646ce8d2d153b5.png",
     "static/media/csc-logo.png": "/frontend-qualidade-SMRE/beta/static/media/csc-logo.5b26b6e15697d8e3e72b.png",
     "index.html": "/frontend-qualidade-SMRE/beta/index.html"
   },
   "entrypoints": [
-    "static/css/main.9979d959.css",
-    "static/js/main.155c6939.js"
+    "static/css/main.42b5c611.css",
+    "static/js/main.bb45c695.js"
   ]
 }
