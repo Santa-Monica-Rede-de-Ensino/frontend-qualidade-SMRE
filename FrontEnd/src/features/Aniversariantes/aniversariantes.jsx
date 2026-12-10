@@ -12,9 +12,9 @@ const NIVER_URL = 'https://auto.smrede.tec.br/webhook/niver/';
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
 // Nome no cadastro do RH -> nome oficial exibido no Portal.
-const NOMES_UNIDADES = { 'Centro Administrativo': 'Central Administrativa', Upiara: 'Central Manutenção' };
+const NOMES_UNIDADES = { 'Centro Administrativo': 'Central Administrativa', Upiara: 'Central de Manutenção' };
 
-const ORDEM_FIXA = ['Central Administrativa'];
+const ORDEM_FIXA = ['Central Administrativa', 'Central de Manutenção'];
 
 // Unidades pequenas somem do filtro nos meses sem aniversariante; a Qualidade pediu que estas
 // apareçam sempre (com contagem 0).
