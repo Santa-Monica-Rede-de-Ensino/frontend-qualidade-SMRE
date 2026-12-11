@@ -168,7 +168,7 @@
     }
 
     .tableComprovante thead tr {
-        background: linear-gradient(90deg, #006CB5 0%, #00A6E4 100%);
+        background: var(--gradiente-h);
     }
 
     .tableComprovante th {

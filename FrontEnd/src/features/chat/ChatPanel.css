@@ -32,7 +32,7 @@
 
 /* Header */
 .chat-panel-header {
-    background: linear-gradient(110deg, #005fa3 0%, #006CB5 50%, #00A6E4 100%);
+    background: var(--gradiente-h);
     padding: 14px 16px;
     display: flex;
     align-items: center;
@@ -196,7 +196,7 @@
     width: 22px;
     height: 22px;
     border-radius: 6px;
-    background: linear-gradient(135deg, #006CB5, #00A6E4);
+    background: var(--gradiente-diag);
     color: #ffffff;
     font-size: 0.75rem;
     font-weight: 800;
@@ -245,7 +245,7 @@
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: linear-gradient(135deg, #006CB5, #00A6E4);
+    background: var(--gradiente-diag);
     border: none;
     color: #ffffff;
     display: flex;

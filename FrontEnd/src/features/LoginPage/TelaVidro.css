@@ -6,7 +6,7 @@
     align-items: center;
     justify-content: center;
     padding: 18px 0;
-    background: linear-gradient(to bottom right, #005fa3, #006cb5 50%, #00a6e4);
+    background: var(--gradiente-h);
 }
 .lv-tela,
 .lv-tela * { box-sizing: border-box; font-family: 'Lato', sans-serif; }

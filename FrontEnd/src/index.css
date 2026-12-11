@@ -3,6 +3,9 @@
   --color-primary: #006CB5;
   --color-accent: #00A6E4;
   --color-orange: #F5821F;
+  /* Azul único do portal: login, cabeçalhos, rodapé e chat usam estes degradês. */
+  --gradiente-h: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  --gradiente-diag: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
 }
 
 html {

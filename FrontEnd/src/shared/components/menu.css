@@ -1,6 +1,6 @@
 /* Estilo principal da Navbar com gradiente oficial */
 .custom-navbar {
-    background: linear-gradient(90deg, #006CB5 0%, #00A6E4 100%) !important;
+    background: var(--gradiente-h) !important;
     border-radius: 0;
     padding: 12px 25px;
     margin: 0;

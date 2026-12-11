@@ -217,7 +217,7 @@
 
 .aniversariantes-unidades-btn-todas {
     border: 1.5px solid transparent;
-    background: linear-gradient(135deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-diag);
     color: #ffffff;
 }
 
@@ -332,7 +332,7 @@
 
 .aniversariantes-meses-item.dropdown-item.is-selecionado,
 .aniversariantes-meses-item.dropdown-item.active {
-    background: linear-gradient(135deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-diag);
     color: #ffffff;
     font-weight: 700;
 }
@@ -366,7 +366,7 @@
     padding: 9px 22px;
     border-radius: 20px;
     border: none;
-    background: linear-gradient(135deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-diag);
     color: white;
     font-weight: 700;
     cursor: pointer;
@@ -393,7 +393,7 @@
 .aniversariantes-col-unidade { width: 16%; }
 
 .aniversariantes-tabela thead {
-    background: linear-gradient(90deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-h);
 }
 
 .aniversariantes-tabela thead th {

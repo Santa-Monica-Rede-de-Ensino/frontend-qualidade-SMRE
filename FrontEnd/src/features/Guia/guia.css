@@ -165,7 +165,7 @@
 }
 .GuiaPortal .c-com-cab {
     position: absolute; left: 0; right: 0; top: 0; height: 9%; display: flex; align-items: center; gap: .5em; padding: 0 4%;
-    background: linear-gradient(90deg, #005fa3, var(--azul) 55%, var(--ciano)); color: var(--branco);
+    background: var(--gradiente-h); color: var(--branco);
     font-size: .5em; font-weight: 900; letter-spacing: .08em;
 }
 .GuiaPortal .c-com-cab svg { width: 1.3em; height: 1.3em; }
@@ -310,7 +310,7 @@
 .GuiaPortal .c-monitora b { font-size: .7em; letter-spacing: .1em; }
 
 /* rodapé azul dentro da cena (tema Conhecendo o Portal) */
-.GuiaPortal .c-rodape { position: absolute; left: 0; right: 0; top: 50%; bottom: 0; background: linear-gradient(90deg, #005a96, #006CB5 60%, #0080cc); color: var(--branco); }
+.GuiaPortal .c-rodape { position: absolute; left: 0; right: 0; top: 50%; bottom: 0; background: var(--gradiente-h); color: var(--branco); }
 .GuiaPortal .c-rodape-ic { position: absolute; left: 3%; top: 16%; width: 4.5%; height: 22%; border-radius: .5em; background: rgba(255, 255, 255, .15); display: grid; place-items: center; }
 .GuiaPortal .c-rodape-ic svg { width: 1.3em; height: 1.3em; }
 .GuiaPortal .c-rodape-txt { position: absolute; left: 9.5%; top: 17%; display: grid; gap: .35em; }

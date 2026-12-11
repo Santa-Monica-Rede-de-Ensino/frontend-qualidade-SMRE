@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap');
 
 .footer-ouvidoria {
-    background: linear-gradient(90deg, #005a96 0%, #006CB5 60%, #0080cc 100%);
+    background: var(--gradiente-h);
     margin: 0;
     border-radius: 0;
     padding: 0;

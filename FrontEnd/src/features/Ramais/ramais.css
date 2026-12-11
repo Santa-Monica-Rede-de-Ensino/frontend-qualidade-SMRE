@@ -94,7 +94,7 @@
     padding: 9px 22px;
     border-radius: 20px;
     border: none;
-    background: linear-gradient(135deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-diag);
     color: white;
     font-weight: 700;
     cursor: pointer;
@@ -128,7 +128,7 @@
 }
 
 .ramais-painel .nav-tabs .nav-link.active {
-    background: linear-gradient(135deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-diag);
     color: white;
     border-color: transparent;
     box-shadow: 0 -4px 14px rgba(0, 108, 181, 0.3);
@@ -166,7 +166,7 @@
 .ramais-tabela-unidades .ramais-col-ramal { width: 18%; }
 
 .ramais-tabela thead {
-    background: linear-gradient(90deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-h);
 }
 
 .ramais-tabela thead th {

@@ -12,7 +12,7 @@
 
 /* ====== CABEÇALHO DA PÁGINA (QUALIDADE) ====== */
 .qualidade-header-bar {
-    background: linear-gradient(90deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-h);
     color: white;
     padding: 18px 0;
     text-align: center;
@@ -67,7 +67,7 @@
 }
 
 .qualidade-tabs .nav-tabs .nav-link.active {
-    background: linear-gradient(135deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-diag);
     color: white;
     font-weight: 800;
     border-color: transparent;
@@ -397,7 +397,7 @@
 }
 
 .qualidade-modo-btn.is-active {
-    background: linear-gradient(135deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-diag);
     color: white;
     border-color: transparent;
 }
@@ -453,7 +453,7 @@
 }
 
 .qualidade-sidebar-item.is-active {
-    background: linear-gradient(135deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-diag);
     color: white;
     border-color: transparent;
 }

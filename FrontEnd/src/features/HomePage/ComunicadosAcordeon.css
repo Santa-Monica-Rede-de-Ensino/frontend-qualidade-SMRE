@@ -15,7 +15,7 @@
 
 /* ── Cabeçalho azul ── */
 .comunicados-header-bar {
-    background: linear-gradient(90deg, #006CB5 0%, #00A6E4 100%);
+    background: var(--gradiente-h);
     padding: 16px 22px;
     display: flex;
     align-items: center;

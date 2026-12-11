@@ -3,7 +3,7 @@
 
 .GuiaPortal .cena.cel .mc-nav {
     position: absolute; left: 0; right: 0; top: 0; z-index: 3;
-    background: linear-gradient(90deg, #0062a8, var(--azul) 45%, var(--ciano));
+    background: var(--gradiente-h);
 }
 .GuiaPortal .cena.cel .mc-logo { position: absolute; top: 1.5%; height: 6%; z-index: 3; object-fit: contain; }
 .GuiaPortal .cena.cel .mc-nav-tit {
@@ -19,7 +19,7 @@
 .GuiaPortal .cena.cel .mc-topo { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .GuiaPortal .cena.cel .mc-topo-fundo {
     position: absolute; left: 0; right: 0;
-    background: linear-gradient(135deg, #0062a8, var(--azul) 45%, var(--ciano));
+    background: var(--gradiente-diag);
 }
 .GuiaPortal .cena.cel .mc-saudacao { position: absolute; display: flex; align-items: center; gap: .6em; color: var(--branco); }
 .GuiaPortal .cena.cel .mc-saudacao b { font-size: .7em; font-weight: 700; white-space: nowrap; }
@@ -62,7 +62,7 @@
 .GuiaPortal .cena.cel .mc-com.fim { justify-content: flex-end; border-radius: 0 0 .8em .8em; }
 .GuiaPortal .cena.cel .mc-com-cab {
     flex-shrink: 0; height: 2.5em; display: flex; align-items: center; gap: .6em; padding: 0 1.1em; color: var(--branco);
-    background: linear-gradient(90deg, #005fa3, var(--azul) 55%, var(--ciano));
+    background: var(--gradiente-h);
 }
 .GuiaPortal .cena.cel .mc-com-cab svg { width: 1.1em; height: 1.1em; }
 .GuiaPortal .cena.cel .mc-com-cab b { font-size: .72em; font-weight: 900; letter-spacing: .06em; }
@@ -98,7 +98,7 @@
 
 .GuiaPortal .cena.cel .mc-rodape {
     position: absolute; left: 0; right: 0; bottom: 0;
-    background: linear-gradient(90deg, #005a96, #006CB5 60%, #0080cc);
+    background: var(--gradiente-h);
 }
 .GuiaPortal .cena.cel .mc-ouv { position: absolute; left: 5%; right: 5%; display: flex; align-items: center; gap: .8em; color: var(--branco); }
 .GuiaPortal .cena.cel .mc-ouv-ic {
