@@ -14,17 +14,24 @@ import {
     codigoDoErro,
 } from "../services/apiPortal";
 
+// As telas legadas (contra-cheque, foto, upload) falam com o backportal antigo e precisam do CPF;
+// a API nova não devolve CPF no perfil. Guardamos o CPF digitado no login apenas na sessão da aba.
+export const CHAVE_CPF = "portal_cpf";
+
 // Estados da sessão: sem sessão, sessão sem Filial escolhida, sessão completa.
 export const AuthProviderNovo = ({ children }) => {
     const navigate = useNavigate();
 
     const [user, setUser] = useState(null);
+    const [cpf, setCpf] = useState(() => sessionStorage.getItem(CHAVE_CPF) || null);
     const [vinculos, setVinculos] = useState([]);
     const [precisaFilial, setPrecisaFilial] = useState(false);
     const [loading, setLoading] = useState(true);
 
     const limparSessao = useCallback(() => {
         definirAccessToken(null);
+        sessionStorage.removeItem(CHAVE_CPF);
+        setCpf(null);
         setUser(null);
         setVinculos([]);
         setPrecisaFilial(false);
@@ -87,9 +94,11 @@ export const AuthProviderNovo = ({ children }) => {
     }, [carregarPerfil, limparSessao]);
 
     // Lança o erro da API: a tela decide a mensagem.
-    const login = async (cpf, senha) => {
-        const { data } = await entrar(cpf, senha);
+    const login = async (cpfDigitado, senha) => {
+        const { data } = await entrar(cpfDigitado, senha);
         definirAccessToken(data.accessToken);
+        sessionStorage.setItem(CHAVE_CPF, cpfDigitado);
+        setCpf(cpfDigitado);
         try {
             const etapa = await carregarPerfil();
             navigate(etapa === "ok" ? "/" : "/filial");
@@ -119,6 +128,7 @@ export const AuthProviderNovo = ({ children }) => {
             value={{
                 authenticated: !!user,
                 user,
+                cpf,
                 loading,
                 login,
                 logout,
