@@ -39,9 +39,20 @@ export const envia_CC = async (n_id) => {
   return resultado;
 };
 
+let aoExpirarSessao = null;
+export const definirAoExpirarSessao = (funcao) => {
+  aoExpirarSessao = funcao;
+};
+
+// 401 no download = token vencido: o contexto de login leva o usuário de volta à tela de login.
 export const baixa_CC = async (n_id) => {
-  const resultado = await api.get(`/downloadCC/${n_id}`, { responseType: "blob" });
-  return resultado.data;
+  try {
+    const resultado = await api.get(`/downloadCC/${n_id}`, { responseType: "blob" });
+    return resultado.data;
+  } catch (erro) {
+    if (erro.response?.status === 401 && aoExpirarSessao) aoExpirarSessao();
+    throw erro;
+  }
 };
 
 export const lista_proventos = async (n_cpf) => {

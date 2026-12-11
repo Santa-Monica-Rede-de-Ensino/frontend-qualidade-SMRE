@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 
 import { useNavigate } from "react-router-dom";
 
-import { api, createSession } from "../services/api";
+import { api, createSession, definirAoExpirarSessao } from "../services/api";
 
 import { toast } from 'react-toastify';
 
@@ -69,6 +69,13 @@ const AuthProviderAntigo = ({ children }) => {
         setUser(null);
         navigate("/login");
     };
+
+    useEffect(() => {
+        definirAoExpirarSessao(() => {
+            toast.info("Sua sessão expirou. Entre novamente.");
+            logout();
+        });
+    }, []);
 
     return (
         <AuthContext.Provider
