@@ -103,7 +103,7 @@ curl -s -X POST "$BASE/colaborador/filial" -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' -d '{"empresa":"1"}'
 # use o novo accessToken retornado (já carrega a Filial)
 
-# 5) Dados funcionais
+# 5) Dados funcionais (inclui aniversarioHoje: true/false)
 curl -s "$BASE/colaborador/dados-funcionais" -H "Authorization: Bearer $TOKEN"
 
 # 6) Refresh (usa o cookie) e logout

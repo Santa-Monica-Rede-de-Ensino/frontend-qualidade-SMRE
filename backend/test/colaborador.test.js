@@ -4,6 +4,7 @@ const { createApp } = require('../src/app');
 const { AppError } = require('../src/middleware/errors');
 const { maskCpf } = require('../src/lib/cpf');
 const { createFakeAlterdata } = require('./helpers/fakeAlterdata');
+const { hojeEmSaoPaulo } = require('../src/lib/datas');
 const { createUser } = require('./helpers/createUser');
 const { randomCpf } = require('./helpers/randomCpf');
 
@@ -51,12 +52,13 @@ describe('filial e dados funcionais', () => {
     },
   ];
 
-  async function colaborador({ vinculos = VINCULOS } = {}) {
+  async function colaborador({ vinculos = VINCULOS, nascimento } = {}) {
     const cpf = randomCpf();
     const usuario = await createUser({ database, cpf, senha: SENHA });
     alterdata.setColaborador(cpf, {
       nome: 'Colaborador Teste',
       email: `${cpf}@exemplo.test`,
+      nascimento,
       vinculos,
     });
     return usuario;
@@ -153,6 +155,85 @@ describe('filial e dados funcionais', () => {
     const renovacao = await agent.post('/api/v1/auth/refresh');
     expect(renovacao.status).toBe(200);
     expect(jwt.decode(renovacao.body.accessToken).filial).toBe('1');
+  });
+
+  it('avisa quando hoje é o aniversário do colaborador', async () => {
+    const hoje = hojeEmSaoPaulo();
+    const doisDigitos = (numero) => String(numero).padStart(2, '0');
+    const usuario = await colaborador({
+      nascimento: `1990-${doisDigitos(hoje.mes)}-${doisDigitos(hoje.dia)}`,
+    });
+    const token = await autenticar(usuario.cpf);
+    const escolha = await request(app)
+      .post('/api/v1/colaborador/filial')
+      .set(comToken(token))
+      .send({ empresa: '1' });
+
+    const dados = await request(app)
+      .get('/api/v1/colaborador/dados-funcionais')
+      .set(comToken(escolha.body.accessToken));
+
+    expect(dados.status).toBe(200);
+    expect(dados.body.aniversarioHoje).toBe(true);
+  });
+
+  it('não avisa aniversário quando a data é outro dia', async () => {
+    const hoje = hojeEmSaoPaulo();
+    const outroDia = hoje.dia > 1 ? hoje.dia - 1 : hoje.dia + 1;
+    const doisDigitos = (numero) => String(numero).padStart(2, '0');
+    const usuario = await colaborador({
+      nascimento: `1990-${doisDigitos(hoje.mes)}-${doisDigitos(outroDia)}`,
+    });
+    const token = await autenticar(usuario.cpf);
+    const escolha = await request(app)
+      .post('/api/v1/colaborador/filial')
+      .set(comToken(token))
+      .send({ empresa: '1' });
+
+    const dados = await request(app)
+      .get('/api/v1/colaborador/dados-funcionais')
+      .set(comToken(escolha.body.accessToken));
+
+    expect(dados.status).toBe(200);
+    expect(dados.body.aniversarioHoje).toBe(false);
+  });
+
+  it('não avisa aniversário quando o Alterdata não traz a data de nascimento', async () => {
+    const usuario = await colaborador();
+    const token = await autenticar(usuario.cpf);
+    const escolha = await request(app)
+      .post('/api/v1/colaborador/filial')
+      .set(comToken(token))
+      .send({ empresa: '1' });
+
+    const dados = await request(app)
+      .get('/api/v1/colaborador/dados-funcionais')
+      .set(comToken(escolha.body.accessToken));
+
+    expect(dados.status).toBe(200);
+    expect(dados.body.aniversarioHoje).toBe(false);
+  });
+
+  it('não expõe a data de nascimento nas respostas do colaborador', async () => {
+    const usuario = await colaborador({ nascimento: '1990-05-20' });
+    const token = await autenticar(usuario.cpf);
+    const escolha = await request(app)
+      .post('/api/v1/colaborador/filial')
+      .set(comToken(token))
+      .send({ empresa: '1' });
+
+    const dados = await request(app)
+      .get('/api/v1/colaborador/dados-funcionais')
+      .set(comToken(escolha.body.accessToken));
+    const vinculos = await request(app)
+      .get('/api/v1/colaborador/vinculos')
+      .set(comToken(escolha.body.accessToken));
+
+    expect(dados.body).not.toHaveProperty('nascimento');
+    expect(dados.body).not.toHaveProperty('dataNascimento');
+    expect(vinculos.body).not.toHaveProperty('nascimento');
+    expect(vinculos.body.vinculos[0]).not.toHaveProperty('nascimento');
+    expect(JSON.stringify(dados.body)).not.toContain('1990-05-20');
   });
 
   it('recusa Filial não vinculada ao colaborador', async () => {

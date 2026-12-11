@@ -41,7 +41,7 @@ Schema completo (bancos, conexões, portas, tabelas e campos): [`DATABASE.md`](D
 
 - `GET /api/v1/colaborador/vinculos` (Bearer) lista os Vínculos ativos do CPF consultados ao vivo no Alterdata.
 - `POST /api/v1/colaborador/filial` com `{ "empresa": "..." }` escolhe a Filial do Vínculo; o novo access token passa a carregar essa Filial e o refresh token guarda a escolha.
-- `GET /api/v1/colaborador/dados-funcionais` devolve só nome, Cargo, Departamento, Filial e data de admissão. Sem Filial escolhida responde `409 FILIAL_NAO_ESCOLHIDA`.
+- `GET /api/v1/colaborador/dados-funcionais` devolve só nome, Cargo, Departamento, Filial, data de admissão e `aniversarioHoje` (se o dia e o mês batem com o nascimento no fuso `America/Sao_Paulo`; nascido em 29/02 recebe em 28/02 quando o ano não é bissexto). A data de nascimento não é devolvida. Sem Filial escolhida responde `409 FILIAL_NAO_ESCOLHIDA`.
 - CPF sem vínculo ativo no Alterdata gera `403 ACESSO_ENCERRADO` e revoga as sessões.
 - Sem Alterdata, a consulta falha fechada (`503 ALTERDATA_UNAVAILABLE`).
 

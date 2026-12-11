@@ -1,4 +1,5 @@
 const { AppError } = require('../middleware/errors');
+const { ehAniversarioHoje } = require('../lib/datas');
 
 function createColaboradorService({ database, alterdata, regras, referencias, config }) {
   async function revogarAcesso(usuarioId) {
@@ -110,6 +111,7 @@ function createColaboradorService({ database, alterdata, regras, referencias, co
       departamento: await departamentoDoVinculo(vinculo),
       filial: filialDoVinculo(vinculo),
       admissao: vinculo.admissao,
+      aniversarioHoje: ehAniversarioHoje(colaborador.nascimento),
     };
   }
 

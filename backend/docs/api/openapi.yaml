@@ -563,7 +563,7 @@ paths:
     get:
       tags: [Colaborador]
       operationId: dadosFuncionais
-      summary: Nome, Cargo, Departamento, Filial e admissão
+      summary: Nome, Cargo, Departamento, Filial, admissão e se hoje é o aniversário
       description: |
         **O que faz:** Devolve os dados funcionais do colaborador na Filial escolhida.
 
@@ -571,7 +571,9 @@ paths:
 
         **Efeitos:** Somente leitura.
 
-        **Observações:** Retorna apenas nome, Cargo, Departamento, Filial e admissão — sem CPF, endereço ou telefone. Sem Filial escolhida: `409 FILIAL_NAO_ESCOLHIDA`.
+        **Observações:** Retorna apenas nome, Cargo, Departamento, Filial, admissão e
+        `aniversarioHoje` — sem CPF, endereço, telefone ou data de nascimento. Sem Filial
+        escolhida: `409 FILIAL_NAO_ESCOLHIDA`.
       security: [{ bearerAuth: [] }]
       responses:
         '200':
@@ -590,6 +592,7 @@ paths:
                   nome: TI
                 filial: { codigo: '0001', nome: Seropedica }
                 admissao: '2020-01-15'
+                aniversarioHoje: true
         '401': { $ref: '#/components/responses/Erro401' }
         '403': { $ref: '#/components/responses/Erro403' }
         '409':
@@ -2317,6 +2320,16 @@ components:
             Data de admissão (`dtadmissao`), no formato `YYYY-MM-DD`.
             `null` quando o Alterdata não informa a data.
           example: '2020-01-15'
+        aniversarioHoje:
+          type: boolean
+          description: |
+            `true` quando hoje (fuso `America/Sao_Paulo`) é o dia e o mês de nascimento do
+            Colaborador. Nascidos em 29/02 recebem `true` em 28/02 quando o ano não é bissexto
+            (ADR 0010).
+
+            A data de nascimento **não** é devolvida: o servidor calcula e expõe apenas o
+            resultado, comparando `dtnascimento` do Alterdata com a data atual.
+          example: true
     PapelResumo:
       type: object
       description: |

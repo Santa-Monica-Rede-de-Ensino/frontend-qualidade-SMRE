@@ -36,3 +36,6 @@ Thumbs.db
 # Credenciais locais do backend (nunca versionar)
 /backend/cred
 /backend/cookies.txt
+
+# Guia de git pessoal, arquivo local (fora do projeto)
+/guia-github.md

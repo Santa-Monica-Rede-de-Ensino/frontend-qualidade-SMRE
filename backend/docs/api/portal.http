@@ -66,6 +66,16 @@ Content-Type: application/json
 GET {{baseUrl}}/colaborador/dados-funcionais
 Authorization: Bearer {{token}}
 
+# 200
+# {
+#   "nome": "Colaborador Exemplo",
+#   "cargo": { "id": "...", "codigo": "000001", "nome": "Analista" },
+#   "departamento": { "id": 1, "nome": "TI" },
+#   "filial": { "codigo": "0001", "nome": "Seropedica" },
+#   "admissao": "2020-01-15",
+#   "aniversarioHoje": false
+# }
+
 ### Listar Papéis
 GET {{baseUrl}}/papeis
 Authorization: Bearer {{token}}

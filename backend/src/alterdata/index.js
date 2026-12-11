@@ -109,7 +109,8 @@ function createAlterdataClient({ connectionString }) {
                 usuarioswmail,
                 nmdepartamento,
                 nmfuncao,
-                dtadmissao
+                dtadmissao,
+                dtnascimento
            FROM wdp.vw_funcionariossmrede
           WHERE ${CPF_DIGITS} = $1
           ORDER BY empresa`,
@@ -143,6 +144,8 @@ function createAlterdataClient({ connectionString }) {
         cpf,
         nome: rows[0].nmfuncionario,
         email: primeiroEmail || '',
+        // Uso interno (aniversário do dia). Não vai para as respostas da API.
+        nascimento: toIsoDate(rows[0].dtnascimento),
         vinculos,
       };
     },

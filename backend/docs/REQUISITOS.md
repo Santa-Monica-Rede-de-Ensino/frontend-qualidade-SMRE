@@ -20,13 +20,14 @@ Documento vivo. Decisões aqui ainda podem mudar até a aprovação da arquitetu
 - Alterdata é a fonte oficial e é consultado ao vivo, somente leitura.
 - Nenhuma cópia local de dados funcionais no Portal.
 - Com Alterdata indisponível, login e reavaliação de acesso falham (fail-closed).
-- Campos expostos ao colaborador: nome, cargo, departamento, Filial e data de admissão. Endereço, identidade, nascimento, telefone e CPF não são expostos.
+- Campos expostos ao colaborador: nome, cargo, departamento, Filial, data de admissão e o indicador `aniversarioHoje` (se hoje é o dia do seu aniversário, calculado no servidor). Endereço, identidade, data de nascimento, telefone e CPF não são expostos.
 - Nomes de tabelas e colunas serão descobertos com usuário readonly; não serão presumidos.
 
 ### Descoberta real do Alterdata (readonly, 04/12/2026)
 
 - View de funcionários ativos: `wdp.vw_funcionariossmrede` — 1784 linhas, 17 empresas (`empresa` 0001 a 0021).
 - Campos úteis confirmados: `nrcpf` (11 dígitos), `nmfuncionario`, `usuarioswmail`, `nmdepartamento`, `nmfuncao`, `dtadmissao`, `empresa`, `cdchamada`.
+- `dtnascimento` existe e está preenchida em todas as linhas; o Portal usa **só** para calcular `aniversarioHoje` e nunca devolve a data (ADR 0010).
 - Origem: `wdp.f000XX` (uma tabela por empresa) join `wdp.depto` por `iddepartamento` e `wdp.funcoesb` por `idfuncao`; ativos têm `dtdemissao IS NULL`.
 - CPFs: 1641 distintos; 111 têm vínculos em mais de uma empresa; 1 tem dois vínculos na mesma empresa; máximo de 4 vínculos por CPF.
 - As "empresas" da view são Filiais com CNPJs distintos, não empresas separadas.
