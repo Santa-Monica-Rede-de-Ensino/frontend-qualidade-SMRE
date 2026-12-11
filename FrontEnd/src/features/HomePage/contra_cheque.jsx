@@ -46,7 +46,7 @@ const ContraCheque = () => {
         }
         (async () => {
             try {
-                // Sessão restaurada sem digitar o CPF: entrar de novo devolve o CPF.
+                // Sessão restaurada não traz o CPF; entrar de novo traz.
                 if (!funcionario[0].cpf) {
                     toast.info("Entre novamente para ver o contracheque.");
                     logout();
@@ -112,7 +112,7 @@ const ContraCheque = () => {
             link.click();
             URL.revokeObjectURL(url);
         } catch (error) {
-            // Sessão vencida: o contexto de login já avisou e levou para o login.
+            // 401: o login já avisou e redirecionou.
             if (error.response?.status === 401) return;
             toast.error("Erro ao baixar o documento.");
         }

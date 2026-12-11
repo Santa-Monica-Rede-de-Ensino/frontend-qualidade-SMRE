@@ -44,7 +44,7 @@ export const definirAoExpirarSessao = (funcao) => {
   aoExpirarSessao = funcao;
 };
 
-// 401 no download = token vencido: o contexto de login leva o usuário de volta à tela de login.
+// 401 no download: token vencido, o contexto de login leva de volta ao login.
 export const baixa_CC = async (n_id) => {
   try {
     const resultado = await api.get(`/downloadCC/${n_id}`, { responseType: "blob" });
