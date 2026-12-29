@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { PartyPopper, HeartPulse, FileText, Palmtree, Receipt, BadgeCheck, Phone, MonitorCheck, BookOpen, LogOut } from 'lucide-react';
@@ -71,7 +71,27 @@ function Menu({ foto, nome }) {
 
     const botoes = itensMenuVisiveis();
     const [menuCelularAberto, setMenuCelularAberto] = useState(false);
+    const botaoMenuRef = useRef(null);
     const fecharMenuCelular = () => setMenuCelularAberto(false);
+
+    useEffect(() => {
+        if (!menuCelularAberto) return undefined;
+        const telaDePc = window.matchMedia('(min-width: 992px)');
+        const aoTeclar = (e) => {
+            if (e.key !== 'Escape') return;
+            setMenuCelularAberto(false);
+            botaoMenuRef.current?.focus();
+        };
+        // Girar o tablet passa para o menu de PC; sem fechar, o painel reabriria na volta.
+        const aoMudarTela = () => setMenuCelularAberto(false);
+
+        document.addEventListener('keydown', aoTeclar);
+        telaDePc.addEventListener('change', aoMudarTela);
+        return () => {
+            document.removeEventListener('keydown', aoTeclar);
+            telaDePc.removeEventListener('change', aoMudarTela);
+        };
+    }, [menuCelularAberto]);
 
     return (
         <>
@@ -82,12 +102,11 @@ function Menu({ foto, nome }) {
                 className={aniversario ? 'custom-navbar aniversario-hoje' : 'custom-navbar'}
                 expanded={menuCelularAberto}
                 onToggle={setMenuCelularAberto}
-                onKeyDown={(e) => { if (e.key === 'Escape') fecharMenuCelular(); }}
             >
                 <Container fluid className="navbar-container">
 
                     {/* Lado Esquerdo: Logo e Título conforme imagem de marketing */}
-                    <Navbar.Brand as={Link} to="/" className="brand-section">
+                    <Navbar.Brand as={Link} to="/" className="brand-section" onClick={fecharMenuCelular}>
                         <img src={LogoNegativa} alt="Santa Mônica" className="logo-sm" />
                         <div className="vertical-divider"></div>
                         <h2 className="portal-title">PORTAL DO COLABORADOR</h2>
@@ -100,7 +119,7 @@ function Menu({ foto, nome }) {
                         </span>
                     )}
 
-                    <Navbar.Toggle aria-controls="responsive-navbar-nav" label="Menu" />
+                    <Navbar.Toggle ref={botaoMenuRef} aria-controls="responsive-navbar-nav" aria-expanded={menuCelularAberto} label="Menu" />
 
                     <Navbar.Collapse id="responsive-navbar-nav">
                         <Nav className="ms-auto align-items-lg-center">
