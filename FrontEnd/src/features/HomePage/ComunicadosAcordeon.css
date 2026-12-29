@@ -276,6 +276,11 @@
         overflow-y: auto;
     }
 
+    /* Aberto, o comunicado aparece inteiro: quase todos são uma imagem alta */
+    .comunicados-accordion:has(.accordion-button:not(.collapsed)) {
+        max-height: none;
+    }
+
     .comunicado-item {
         flex: none;
         min-height: 0;
@@ -292,6 +297,6 @@
     }
 
     .comunicado-body {
-        padding: 14px 16px;
+        padding: 12px 8px;
     }
 }

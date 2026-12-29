@@ -21,6 +21,13 @@ function formatarData(isoString) {
     return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
+// No celular a lista perde a rolagem própria ao abrir um item, e ele pode sair da tela.
+function manterVisivel(corpo) {
+    const item = corpo.closest('.comunicado-item');
+    const { top } = item.getBoundingClientRect();
+    if (top < 0 || top > window.innerHeight / 2) item.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
 const RETRY_MS = 5000;
 const POLL_MS = 60000;
 
@@ -109,7 +116,10 @@ const ComunicadosAcordeon = () => {
                                     <span className="comunicado-data-badge">{formatarData(item.data)}</span>
                                 </div>
                             </Accordion.Header>
-                            <Accordion.Body className="comunicado-body">
+                            <Accordion.Body
+                                className="comunicado-body"
+                                onEntered={(corpo) => { if (window.matchMedia('(max-width: 991px)').matches) manterVisivel(corpo); }}
+                            >
                                 {item.html
                                     ? <div dangerouslySetInnerHTML={{ __html: item.html }} />
                                     : <p className="comunicado-sem-conteudo">Conteúdo do comunicado não disponível.</p>
