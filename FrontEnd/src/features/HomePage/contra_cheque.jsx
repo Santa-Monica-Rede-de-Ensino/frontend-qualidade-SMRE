@@ -76,20 +76,22 @@ const ContraCheque = () => {
     function createitem(item) {
         return (
             <tr key={item.id}>
-                <td>{item.id}</td>
-                <td>
+                <td className="contracheque-id">{item.id}</td>
+                <td className="contracheque-acoes">
                     <Button onClick={() => enviaCC(item.id)} title="Enviar por e-mail" aria-label="Enviar por e-mail">
                         <i className="fa-regular fa-envelope"></i>
+                        <span className="contracheque-rotulo-botao">Enviar por e-mail</span>
                     </Button>{' '}
                     <Button onClick={() => baixaCC(item)} title="Baixar PDF" aria-label="Baixar PDF">
                         <i className="fa-solid fa-download"></i>
+                        <span className="contracheque-rotulo-botao">Baixar PDF</span>
                     </Button>
                 </td>
-                <td>{item.nome}</td>
-                <td>{item.matricula}</td>
-                <td>{item.tipo_doc}</td>
-                <td>{item.mes_ref}</td>
-                <td>{item.ano_ref}</td>
+                <td className="contracheque-unidade">{item.nome}</td>
+                <td className="contracheque-matricula">{item.matricula}</td>
+                <td className="contracheque-doc">{item.tipo_doc}</td>
+                <td className="contracheque-mes">{item.mes_ref}</td>
+                <td className="contracheque-ano">{item.ano_ref}</td>
             </tr>
         );
     };
@@ -130,7 +132,7 @@ const ContraCheque = () => {
                 </button>
             </div>
             <div className="ListaComprovante" style={{ flex: 1, overflowY: 'auto' }}>
-                <Table striped className="tableComprovante">
+                <Table striped className="tableComprovante tabela-contracheque">
                     <thead>
                         <tr>
                             <th>ID</th>
