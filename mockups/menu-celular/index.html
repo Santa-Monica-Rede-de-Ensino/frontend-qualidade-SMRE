@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu do Portal no Celular</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --azul: #006CB5; --ciano: #00A6E4; --laranja: #F5821F; --vermelho: #dc3545; --grad: linear-gradient(90deg, var(--azul), var(--ciano)); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #dfe6ee; color: #2b3440; font-family: 'Lato', sans-serif; padding-bottom: 32px; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+
+  /* Barra de controle: não faz parte do design */
+  .ctl { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 20px; padding: 10px 16px; background: #17202b; color: #c9d3de; font-size: 13px; }
+  .ctl-grupo { display: flex; align-items: center; gap: 8px; }
+  .seg { display: flex; border: 1px solid #2e3a48; border-radius: 9px; overflow: hidden; }
+  .seg button { border: 0; padding: 8px 13px; background: transparent; color: #c9d3de; }
+  .seg button[aria-pressed="true"] { background: var(--laranja); color: #fff; font-weight: 700; }
+  .nota { max-width: 760px; margin: 18px auto; padding: 0 16px; text-align: center; color: #5f6d7c; line-height: 1.5; }
+
+  .frame { position: relative; max-width: 1100px; height: 720px; margin: 0 auto; overflow: hidden; background: #eef3f9; border-radius: 18px; box-shadow: 0 18px 50px rgba(10, 40, 70, .18); }
+  .cel .frame { max-width: 390px; border-radius: 28px; }
+
+  .nav { position: relative; z-index: 3; display: flex; align-items: center; height: 86px; padding: 0 25px; background: var(--grad); color: #fff; }
+  .marca { display: flex; align-items: center; flex: 1; min-width: 0; }
+  .marca img { height: 95px; }
+  .marca i { width: 1px; height: 28px; margin: 0 20px; background: rgba(255, 255, 255, .4); }
+  .marca b { font-weight: 900; font-size: .95rem; letter-spacing: .05em; }
+  .foto { width: 62px; height: 62px; border: 2px solid #fff; border-radius: 50%; background: #d9e8f5; object-fit: cover; }
+  .user { display: flex; align-items: center; gap: 16px; font-weight: 700; }
+  .pontos, .hamb { display: grid; place-items: center; background: transparent; color: #fff; }
+  .pontos { width: 48px; height: 44px; margin-left: 14px; border: 0; }
+  .hamb { display: none; width: 48px; height: 40px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 6px; }
+  .cel .nav { height: 78px; padding: 0 16px; }
+  .cel .marca img { height: 48px; }
+  .cel .marca i, .cel .nav .user, .cel .pontos { display: none; }
+  .cel .marca b { font-size: .78rem; letter-spacing: .03em; }
+  .cel .hamb { display: grid; }
+
+  .menu { position: absolute; z-index: 2; display: none; }
+  .aberto .menu { display: block; animation: desce .25s ease-out; }
+  @keyframes desce { from { opacity: 0; transform: translateY(-12px); } }
+  .menu .user { display: none; }
+  .menu a, .menu .sair { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 20px; border: 0; background: transparent; color: var(--azul); font-size: .75rem; font-weight: 500; text-decoration: none; }
+  .menu svg { width: 16px; height: 16px; flex: none; }
+  .menu hr { margin: 6px 0; border: 0; border-top: 1px solid #dee2e6; }
+  .menu .sair { color: var(--vermelho); }
+  .pc .menu { top: 80px; z-index: 4; right: 25px; padding: 8px 0; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .15); }
+
+  /* Celular, comum às duas opções */
+  .cel .menu { top: 78px; left: 0; right: 0; }
+  .cel .menu .user { display: flex; gap: 12px; padding: 12px 20px; font-size: .95rem; }
+  .cel .menu .foto { width: 42px; height: 42px; }
+  .cel .menu a, .cel .menu .sair { min-height: 48px; gap: 14px; font-size: .85rem; font-weight: 700; }
+  .cel .menu svg { width: 20px; height: 20px; }
+  .fundo { display: none; }
+  .cel .aberto .fundo { position: absolute; inset: 78px 0 0; z-index: 1; display: block; border: 0; background: rgba(10, 35, 60, .4); }
+
+  /* A: painel branco */
+  .cel .op-a .menu { background: #fff; border-radius: 0 0 20px 20px; padding-bottom: 8px; box-shadow: 0 16px 32px rgba(0, 40, 80, .25); }
+  .cel .op-a .menu .user { color: var(--azul); background: #eef6ff; }
+  .cel .op-a .menu .foto { border-color: var(--azul); }
+  .cel .op-a .menu a + a { border-top: 1px solid #edf2f7; }
+
+  /* B: continua o azul do cabeçalho */
+  .cel .op-b .menu { background: var(--grad); border-radius: 0 0 20px 20px; padding-bottom: 8px; box-shadow: 0 16px 32px rgba(0, 40, 80, .3); }
+  .cel .op-b .menu .user { border-top: 1px solid rgba(255, 255, 255, .25); color: #fff; }
+  .cel .op-b .menu a, .cel .op-b .menu .sair { border-top: 1px solid rgba(255, 255, 255, .2); color: #fff; }
+  .cel .op-b .menu hr { display: none; }
+
+  .corpo { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; padding: 18px 24px; }
+  .cel .corpo { grid-template-columns: 1fr; }
+  .atalhos { display: grid; gap: 12px; }
+  .atalho { display: grid; place-items: center; align-content: center; gap: 10px; height: 126px; border-radius: 16px; background: #fff; color: var(--azul); font-size: .7rem; font-weight: 700; box-shadow: 0 4px 14px rgba(0, 60, 110, .1); }
+  .atalho svg { width: 46px; height: 46px; }
+  .avisos { min-height: 300px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px rgba(0, 60, 110, .08); }
+  .avisos h2 { margin: 0; padding: 16px 22px; background: var(--grad); color: #fff; font-size: 1rem; }
+  .avisos p { margin: 0; padding: 14px 22px; border-bottom: 1px solid #edf2f7; font-weight: 700; font-size: .9rem; }
+  @media (prefers-reduced-motion: reduce) { .aberto .menu { animation: none; } }
+</style>
+</head>
+<body class="cel">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="i-festa"><path d="M5.8 11.3 2 22l10.7-3.79M4 3h.01M22 8h.01M15 2h.01M22 20h.01M22 2l-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10M22 13l-.82-.33c-.86-.34-1.82.2-1.98 1.11-.11.7-.72 1.22-1.43 1.22H17M11 2l.33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/></g>
+    <g id="i-doc"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></g>
+    <g id="i-guia"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3Z"/></g>
+    <g id="i-fone"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></g>
+    <g id="i-sair"><path d="m16 17 5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></g>
+    <g id="i-hamb"><path d="M4 6h16M4 12h16M4 18h16"/></g>
+    <g id="i-x"><path d="M18 6 6 18M6 6l12 12"/></g>
+    <g id="i-pontos"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></g>
+  </defs>
+</svg>
+
+<div class="ctl">
+  <div class="ctl-grupo">Opção <div class="seg" id="opcao"><button data-v="a">A · Painel branco</button><button data-v="b">B · Azul contínuo</button></div></div>
+  <div class="ctl-grupo">Tela <div class="seg" id="tela"><button data-v="pc">Computador</button><button data-v="cel">Celular</button></div></div>
+</div>
+<p class="nota" id="nota"></p>
+
+<div class="frame">
+  <div id="portal" class="op-a aberto">
+    <header class="nav">
+      <div class="marca"><img src="logo.png" alt="Santa Mônica"><i></i><b>PORTAL DO COLABORADOR</b></div>
+      <div class="user">Olá, Leozinho! <img class="foto" src="leozinho-avatar.png" alt=""></div>
+      <button class="pontos" data-abre aria-label="Opções"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><use href="#i-pontos"/></svg></button>
+      <button class="hamb" data-abre aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use id="icone-hamb" href="#i-x"/></svg></button>
+    </header>
+    <button class="fundo" data-abre aria-label="Fechar menu"></button>
+    <nav class="menu" id="menu"></nav>
+    <main class="corpo">
+      <div class="atalhos" id="atalhos"></div>
+      <section class="avisos"><h2>ÚLTIMOS COMUNICADOS</h2><p>Recesso de fim de ano</p><p>Campanha de vacinação</p><p>Atualização cadastral</p></section>
+    </main>
+  </div>
+</div>
+
+<script>
+  const svg = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const ITENS = [['festa', 'ANIVERSARIANTES'], ['doc', 'CONTRACHEQUE'], ['guia', 'GUIA DO PORTAL'], ['fone', 'RAMAIS']];
+  const NOTAS = {
+    a: 'Um toque no ☰ abre um painel branco sobre a página, com as opções em lista. Tocar fora fecha.',
+    b: 'Um toque no ☰ estende o azul do cabeçalho, com as opções em branco. Tocar fora fecha.',
+    pc: 'No computador o menu continua como é hoje, nas duas opções.',
+  };
+  const $ = (id) => document.getElementById(id);
+  $('menu').innerHTML = '<div class="user"><img class="foto" src="leozinho-avatar.png" alt="">Olá, Leozinho!</div>'
+    + ITENS.map(([i, n]) => `<a href="#">${svg(i)}${n}</a>`).join('') + `<hr><button class="sair">${svg('sair')}SAIR</button>`;
+  $('atalhos').innerHTML = ITENS.slice(0, 2).map(([i, n]) => `<div class="atalho">${svg(i)}${n}</div>`).join('');
+
+  const url = new URLSearchParams(location.search);
+  const estado = { opcao: url.get('opcao') === 'b' ? 'b' : 'a', tela: url.get('tela') === 'pc' ? 'pc' : 'cel', aberto: true };
+  function pinta() {
+    document.body.className = estado.tela;
+    $('portal').className = `op-${estado.opcao}${estado.aberto ? ' aberto' : ''}`;
+    $('icone-hamb').setAttribute('href', estado.aberto ? '#i-x' : '#i-hamb');
+    $('nota').textContent = NOTAS[estado.tela === 'pc' ? 'pc' : estado.opcao];
+    for (const grupo of ['opcao', 'tela'])
+      for (const b of $(grupo).children) b.setAttribute('aria-pressed', b.dataset.v === estado[grupo]);
+  }
+  for (const grupo of ['opcao', 'tela'])
+    $(grupo).onclick = (e) => { if (e.target.dataset.v) { estado[grupo] = e.target.dataset.v; estado.aberto = true; pinta(); } };
+  for (const b of document.querySelectorAll('[data-abre]')) b.onclick = () => { estado.aberto = !estado.aberto; pinta(); };
+  $('menu').onclick = (e) => e.preventDefault();
+  pinta();
+</script>
+</body>
+</html>
