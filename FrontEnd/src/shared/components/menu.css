@@ -162,6 +162,10 @@
     .navbar-user-greeting.festa { animation: none; }
 }
 
+.custom-navbar .navbar-nav {
+    gap: 12px;
+}
+
 /* Marca e Título */
 .brand-section {
     display: flex;
@@ -318,17 +322,105 @@
         padding: 4px 8px;
     }
 
-    /* Menu expandido — continua no mesmo gradiente do header */
-    .navbar-collapse {
-        padding-top: 12px;
-        padding-bottom: 8px;
+    .navbar-toggler:not(.collapsed) .navbar-toggler-icon {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='white' stroke-linecap='round' stroke-width='2' d='M7 7l16 16M23 7L7 23'/%3e%3c/svg%3e");
+    }
+
+    /* Menu aberto: painel branco por cima da página, sem empurrar o conteúdo */
+    .custom-navbar {
+        position: relative;
+        z-index: 1030;
+    }
+
+    .custom-navbar .navbar-container {
+        flex-wrap: nowrap;
+    }
+
+    .menu-celular-fundo {
+        position: fixed;
+        inset: 0;
+        z-index: 1029;
+        background: rgba(10, 35, 60, 0.4);
+    }
+
+    .custom-navbar .navbar-collapse {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        overflow: hidden;
+        background: #fff;
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 16px 32px rgba(0, 40, 80, 0.25);
+    }
+
+    .custom-navbar .navbar-nav {
+        gap: 0;
     }
 
     .navbar-collapse .navbar-user-info {
-        padding: 8px 4px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 12px;
+        margin: 0;
+        padding: 12px 20px;
+        background: #eef6ff;
+    }
+
+    .navbar-collapse .navbar-user-greeting {
+        margin: 0;
+        color: #006CB5;
+        font-size: 0.95rem;
+    }
+
+    .navbar-collapse .navbar-user-greeting.festa {
+        background-image: linear-gradient(100deg, #006CB5 40%, #F5821F 50%, #006CB5 60%);
+        color: transparent;
+    }
+
+    .navbar-collapse .navbar-user-avatar,
+    .navbar-collapse .navbar-user-placeholder {
+        width: 42px;
+        height: 42px;
+        border-color: #006CB5;
+    }
+
+    .menu-celular {
+        padding-bottom: 8px;
+    }
+
+    .menu-celular-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
         width: 100%;
-        margin-bottom: 8px;
-        margin-right: 0;
+        min-height: 48px;
+        padding: 8px 20px;
+        border: 0;
+        border-top: 1px solid #edf2f7;
+        background: transparent;
+        color: #006CB5;
+        font-family: 'Lato', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-align: left;
+        text-decoration: none;
+    }
+
+    .menu-celular-item:hover,
+    .menu-celular-item:focus-visible {
+        background: #eef6ff;
+        color: #006CB5;
+    }
+
+    .menu-celular-item.menu-celular-sair {
+        color: #dc3545;
+    }
+}
+
+/* Em 320px o título inteiro empurraria o ☰ para fora da linha */
+@media (max-width: 359px) {
+    .portal-title {
+        font-size: 0.7rem;
     }
 }

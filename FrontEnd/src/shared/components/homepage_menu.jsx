@@ -70,10 +70,20 @@ function Menu({ foto, nome }) {
     const saudacao = aniversario ? `Feliz Aniversário, ${nome}!` : `Olá, ${nome}!`;
 
     const botoes = itensMenuVisiveis();
+    const [menuCelularAberto, setMenuCelularAberto] = useState(false);
+    const fecharMenuCelular = () => setMenuCelularAberto(false);
 
     return (
         <>
-            <Navbar expand="lg" variant="dark" className={aniversario ? 'custom-navbar aniversario-hoje' : 'custom-navbar'}>
+            {menuCelularAberto && <div className="menu-celular-fundo d-lg-none" onClick={fecharMenuCelular} aria-hidden="true" />}
+            <Navbar
+                expand="lg"
+                variant="dark"
+                className={aniversario ? 'custom-navbar aniversario-hoje' : 'custom-navbar'}
+                expanded={menuCelularAberto}
+                onToggle={setMenuCelularAberto}
+                onKeyDown={(e) => { if (e.key === 'Escape') fecharMenuCelular(); }}
+            >
                 <Container fluid className="navbar-container">
 
                     {/* Lado Esquerdo: Logo e Título conforme imagem de marketing */}
@@ -90,10 +100,10 @@ function Menu({ foto, nome }) {
                         </span>
                     )}
 
-                    <Navbar.Toggle aria-controls="responsive-navbar-nav" />
+                    <Navbar.Toggle aria-controls="responsive-navbar-nav" label="Menu" />
 
                     <Navbar.Collapse id="responsive-navbar-nav">
-                        <Nav className="ms-auto align-items-center" style={{ gap: '12px' }}>
+                        <Nav className="ms-auto align-items-lg-center">
 
                             {(foto || nome) && (
                                 <div className="navbar-user-info">
@@ -108,12 +118,30 @@ function Menu({ foto, nome }) {
                                 </div>
                             )}
 
+                            <div className="menu-celular d-lg-none">
+                                {botoes.map(({ id, nome, Icon, link, externo }) => (
+                                    externo ? (
+                                        <a key={id} className="menu-celular-item" href={link} target="_blank" rel="noopener noreferrer" onClick={fecharMenuCelular}>
+                                            <Icon size={20} strokeWidth={1.8} />{nome}
+                                        </a>
+                                    ) : (
+                                        <Link key={id} className="menu-celular-item" to={link} onClick={fecharMenuCelular}>
+                                            <Icon size={20} strokeWidth={1.8} />{nome}
+                                        </Link>
+                                    )
+                                ))}
+                                {logout && (
+                                    <button type="button" className="menu-celular-item menu-celular-sair" onClick={logout}>
+                                        <LogOut size={20} strokeWidth={1.8} />SAIR
+                                    </button>
+                                )}
+                            </div>
 
                             <NavDropdown
                                 title={<img src={IconMenu} alt="Opções" className="nav-icon-img" style={{ height: '2.5em', width: 'auto' }} />}
                                 id="colaborador-dropdown"
                                 align="end"
-                                className="custom-dropdown"
+                                className="custom-dropdown d-none d-lg-block"
                             >
                                 {/* Botões do Menu */}
                                 {botoes.map(({ id, nome, Icon, link, externo }) => (

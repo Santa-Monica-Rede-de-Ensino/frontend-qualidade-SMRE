@@ -16,32 +16,26 @@
 }
 .GuiaPortal .cena.cel .mc-hamb svg { width: 60%; height: 60%; }
 
-.GuiaPortal .cena.cel .mc-topo { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.GuiaPortal .cena.cel .mc-topo-fundo {
-    position: absolute; left: 0; right: 0;
-    background: var(--gradiente-diag);
+.GuiaPortal .cena.cel .mc-menu {
+    position: absolute; left: 0; right: 0; z-index: 3; background: var(--branco); overflow: hidden;
+    border-radius: 0 0 1em 1em; box-shadow: 0 .4em 1.2em rgba(0, 30, 60, .3);
 }
-.GuiaPortal .cena.cel .mc-saudacao { position: absolute; display: flex; align-items: center; gap: .6em; color: var(--branco); }
+/* 13.33cqw = 7,5% da altura da cena, a medida SAUDACAO_H do telasCel.jsx */
+.GuiaPortal .cena.cel .mc-saudacao {
+    height: 13.33cqw; display: flex; align-items: center; gap: .6em; padding: 0 5.5%;
+    background: var(--azul-claro); color: var(--azul);
+}
 .GuiaPortal .cena.cel .mc-saudacao b { font-size: .7em; font-weight: 700; white-space: nowrap; }
 .GuiaPortal .cena.cel .mc-saudacao img {
-    width: 1.8em; height: 1.8em; border-radius: 50%; object-fit: cover; background: var(--branco);
-}
-.GuiaPortal .cena.cel .mc-divisor {
-    position: absolute; left: 8%; right: 8%; top: 18.5%; height: 0; border-top: 1px solid rgba(255, 255, 255, .22);
-}
-.GuiaPortal .cena.cel .mc-pontos {
-    position: absolute; left: 50%; width: 1.6em; height: .6em; transform: translate(-50%, -50%); color: var(--branco);
-}
-
-.GuiaPortal .cena.cel .mc-menu {
-    position: absolute; left: 18%; right: 18%; z-index: 3; padding: .4em 0; background: var(--branco);
-    border-radius: .6em; box-shadow: 0 .3em 1em rgba(0, 30, 60, .25);
+    width: 1.8em; height: 1.8em; border: .1em solid var(--azul); border-radius: 50%; object-fit: cover; background: var(--branco);
 }
 .GuiaPortal .cena.cel .mc-menu-lin {
     height: 9cqw; display: flex; align-items: center; gap: .7em; padding: 0 1.1em; white-space: nowrap;
     color: var(--azul); font-size: .58em; text-transform: uppercase; letter-spacing: .02em;
 }
 .GuiaPortal .cena.cel .mc-menu-lin svg { width: 1.4em; height: 1.4em; flex-shrink: 0; }
+.GuiaPortal .cena.cel .mc-menu-lin + .mc-menu-lin { border-top: 1px solid #edf2f7; }
+.GuiaPortal .cena.cel .mc-menu-lin.mc-menu-sair { color: #dc3545; }
 .GuiaPortal .cena.cel .mc-menu-lin.on { background: var(--azul-claro); }
 
 .GuiaPortal .cena.cel .mc-atalho {
