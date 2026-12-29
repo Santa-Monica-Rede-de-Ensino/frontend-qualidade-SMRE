@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useCelular } from './MiniVideo';
 
-function Passo({ numero, acao, expl, cena, cenaCel, aberto, onAlternar }) {
+function Passo({ numero, acao, acaoCel, expl, cena, cenaCel, aberto, onAlternar }) {
     const celular = useCelular();
     return (
         <li className="passo-item">
             <button type="button" className="passo-cab" aria-expanded={aberto} onClick={onAlternar}>
                 <span className="passo-num">{numero}</span>
-                <span className="passo-acao">{acao}</span>
+                <span className="passo-acao">{celular && acaoCel ? acaoCel : acao}</span>
                 <ChevronDown className="passo-seta" strokeWidth={2.2} />
             </button>
             {aberto && (

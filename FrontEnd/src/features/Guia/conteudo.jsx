@@ -7,7 +7,7 @@ import {
     MenuPontos, ComunicadoAberto, ToastEnviado, MenuMes, MenuUnidades, layoutHome, centroAtalho,
 } from './telas';
 import {
-    NavCel, TopoAbertoCel, MenuCel, HomeCel, HomeComunicadosCel, ComunicadoAbertoCel, HomeRodapeCel,
+    NavCel, MenuCel, HomeCel, HomeComunicadosCel, ComunicadoAbertoCel, HomeRodapeCel,
     layoutHomeCel, centroAtalhoCel, ALVOS_CEL,
 } from './telasCel';
 import {
@@ -81,7 +81,8 @@ export const TEMAS = [
             passos: [
                 {
                     acao: 'No topo da tela, você encontra uma saudação personalizada e a sua foto.',
-                    cenaCel: <Cel x0="50%" y0="70%" x1={ALVOS_CEL.hamburguer.x} y1={ALVOS_CEL.hamburguer.y}><Tela><HomeCel /></Tela><NavCel /><TopoAbertoCel className="surge" /><Destaque tarde style={caixa(ALVOS_CEL.saudacaoBox, 1)} /></Cel>,
+                    acaoCel: 'Toque no ☰ para ver a saudação personalizada e a sua foto.',
+                    cenaCel: <Cel x0="50%" y0="70%" x1={ALVOS_CEL.hamburguer.x} y1={ALVOS_CEL.hamburguer.y}><Tela><HomeCel /></Tela><NavCel /><MenuCel className="surge" /><Destaque tarde style={caixa(ALVOS_CEL.saudacaoBox, 1)} /></Cel>,
                     expl: 'O “Olá, Leozinho!” confirma que você entrou com a sua conta.',
                     cena: (
                         <MiniVideo semClique x0="50%" y0="70%" x1="91.5%" y1="6%">
@@ -148,7 +149,8 @@ export const TEMAS = [
             passos: [
                 {
                     acao: 'Clique nos três pontinhos e confira as opções do menu.',
-                    cenaCel: <Cel x0="50%" y0="85%" x1={ALVOS_CEL.pontos.x} y1={ALVOS_CEL.pontos.y}><Tela><HomeCel /></Tela><NavCel /><TopoAbertoCel /><MenuCel destaque="GUIA DO PORTAL" className="surge" /></Cel>,
+                    acaoCel: 'Toque no ☰ e confira as opções do menu.',
+                    cenaCel: <Cel x0="50%" y0="85%" x1={ALVOS_CEL.hamburguer.x} y1={ALVOS_CEL.hamburguer.y}><Tela><HomeCel /></Tela><NavCel /><MenuCel destaque="GUIA DO PORTAL" className="surge" /></Cel>,
                     expl: 'No canto superior direito, você encontra o menu do Portal e também o acesso a este Guia.',
                     cena: (
                         <MiniVideo x0="55%" y0="85%" x1="95.35%" y1="6%">

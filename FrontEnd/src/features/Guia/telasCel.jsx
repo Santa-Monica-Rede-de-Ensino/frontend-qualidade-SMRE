@@ -1,5 +1,6 @@
 // Telas simuladas do Guia no celular; nomes e números são fictícios.
 import React from 'react';
+import { LogOut } from 'lucide-react';
 import Logo from '../../img/Portal_Func/SMRE_logo_negativo.png';
 import Leozinho from '../../img/Portal_Func/leozinho-avatar.png';
 import { atalhosVisiveis } from '../../shared/components/Atalhos';
@@ -13,9 +14,7 @@ const alturaEm = (em) => em * 2.8125;
 const NAV_H = 9;
 const LOGO = { left: 8, width: 12 };
 const HAMB = { right: 6, width: 11, height: alturaEm(1.7) };
-const SAUDACAO = { left: 8, top: 11, height: 5.5 };
-const PONTOS_Y = 22.5;
-const MENU_TOP = 27;
+const SAUDACAO_H = 7.5;
 const CARTAO = { top: 11, w: 42, h: 18.7, gap: 2, colunas: [5, 53] };
 const CAB_EM = 2.5;
 const ITEM_EM = 4.3;
@@ -33,10 +32,9 @@ const COMUNICADOS = [
 
 export const ALVOS_CEL = {
   hamburguer: { x: pct(100 - HAMB.right - HAMB.width / 2), y: pct(NAV_H / 2) },
-  pontos: { x: '50%', y: pct(PONTOS_Y) },
   logo: { x: pct(LOGO.left + LOGO.width / 2), y: pct(NAV_H / 2) },
   comunicado1: { x: '50%', y: pct(+(BLOCO_TOP + alturaEm(CAB_EM) + alturaEm(ITEM_EM) / 2).toFixed(2)) },
-  saudacaoBox: { left: SAUDACAO.left - 3, top: SAUDACAO.top - 0.5, width: 45, height: SAUDACAO.height + 1 },
+  saudacaoBox: { left: 4, top: NAV_H + 1, width: 52, height: SAUDACAO_H - 2 },
   ouvidoriaBox: { left: 3, top: OUVIDORIA_TOP - 1.5, width: 94, height: alturaEm(2.5) + 3 },
 };
 
@@ -100,27 +98,16 @@ export function NavCel() {
   );
 }
 
-export function TopoAbertoCel({ className }) {
-  return (
-    <div className={className ? `mc-topo ${className}` : 'mc-topo'}>
-      <div className="mc-topo-fundo" style={{ top: pct(NAV_H), height: pct(MENU_TOP - 1 - NAV_H) }}></div>
-      <div className="mc-saudacao" style={{ left: pct(SAUDACAO.left), top: pct(SAUDACAO.top), height: pct(SAUDACAO.height) }}>
-        <b>Olá, Leozinho!</b><img src={Leozinho} alt="" />
-      </div>
-      <div className="mc-divisor"></div>
-      <svg className="mc-pontos" style={{ top: pct(PONTOS_Y) }} viewBox="0 0 24 8" fill="currentColor"><circle cx="4" cy="4" r="2.6"/><circle cx="12" cy="4" r="2.6"/><circle cx="20" cy="4" r="2.6"/></svg>
-    </div>
-  );
-}
-
 export function MenuCel({ destaque, className }) {
   return (
-    <div className={className ? `mc-menu ${className}` : 'mc-menu'} style={{ top: pct(MENU_TOP) }}>
+    <div className={className ? `mc-menu ${className}` : 'mc-menu'} style={{ top: pct(NAV_H) }}>
+      <div className="mc-saudacao"><img src={Leozinho} alt="" /><b>Olá, Leozinho!</b></div>
       {itensMenuVisiveis().map(({ id, nome, Icon }) => (
         <div key={id} className={destaque === nome ? 'mc-menu-lin on' : 'mc-menu-lin'}>
           <Icon strokeWidth={1.8} />{nome}
         </div>
       ))}
+      <div className="mc-menu-lin mc-menu-sair"><LogOut strokeWidth={1.8} />Sair</div>
     </div>
   );
 }

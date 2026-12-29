@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { PartyPopper, HeartPulse, FileText, Palmtree, Receipt, BadgeCheck, Phone, MonitorCheck, BookOpen, LogOut } from 'lucide-react';
@@ -70,14 +70,43 @@ function Menu({ foto, nome }) {
     const saudacao = aniversario ? `Feliz Aniversário, ${nome}!` : `Olá, ${nome}!`;
 
     const botoes = itensMenuVisiveis();
+    const [menuCelularAberto, setMenuCelularAberto] = useState(false);
+    const botaoMenuRef = useRef(null);
+    const fecharMenuCelular = () => setMenuCelularAberto(false);
+
+    useEffect(() => {
+        if (!menuCelularAberto) return undefined;
+        const telaDePc = window.matchMedia('(min-width: 992px)');
+        const aoTeclar = (e) => {
+            if (e.key !== 'Escape') return;
+            setMenuCelularAberto(false);
+            botaoMenuRef.current?.focus();
+        };
+        // Girar o tablet passa para o menu de PC; sem fechar, o painel reabriria na volta.
+        const aoMudarTela = () => setMenuCelularAberto(false);
+
+        document.addEventListener('keydown', aoTeclar);
+        telaDePc.addEventListener('change', aoMudarTela);
+        return () => {
+            document.removeEventListener('keydown', aoTeclar);
+            telaDePc.removeEventListener('change', aoMudarTela);
+        };
+    }, [menuCelularAberto]);
 
     return (
         <>
-            <Navbar expand="lg" variant="dark" className={aniversario ? 'custom-navbar aniversario-hoje' : 'custom-navbar'}>
+            {menuCelularAberto && <div className="menu-celular-fundo d-lg-none" onClick={fecharMenuCelular} aria-hidden="true" />}
+            <Navbar
+                expand="lg"
+                variant="dark"
+                className={aniversario ? 'custom-navbar aniversario-hoje' : 'custom-navbar'}
+                expanded={menuCelularAberto}
+                onToggle={setMenuCelularAberto}
+            >
                 <Container fluid className="navbar-container">
 
                     {/* Lado Esquerdo: Logo e Título conforme imagem de marketing */}
-                    <Navbar.Brand as={Link} to="/" className="brand-section">
+                    <Navbar.Brand as={Link} to="/" className="brand-section" onClick={fecharMenuCelular}>
                         <img src={LogoNegativa} alt="Santa Mônica" className="logo-sm" />
                         <div className="vertical-divider"></div>
                         <h2 className="portal-title">PORTAL DO COLABORADOR</h2>
@@ -90,10 +119,10 @@ function Menu({ foto, nome }) {
                         </span>
                     )}
 
-                    <Navbar.Toggle aria-controls="responsive-navbar-nav" />
+                    <Navbar.Toggle ref={botaoMenuRef} aria-controls="responsive-navbar-nav" aria-expanded={menuCelularAberto} label="Menu" />
 
                     <Navbar.Collapse id="responsive-navbar-nav">
-                        <Nav className="ms-auto align-items-center" style={{ gap: '12px' }}>
+                        <Nav className="ms-auto align-items-lg-center">
 
                             {(foto || nome) && (
                                 <div className="navbar-user-info">
@@ -108,12 +137,30 @@ function Menu({ foto, nome }) {
                                 </div>
                             )}
 
+                            <div className="menu-celular d-lg-none">
+                                {botoes.map(({ id, nome, Icon, link, externo }) => (
+                                    externo ? (
+                                        <a key={id} className="menu-celular-item" href={link} target="_blank" rel="noopener noreferrer" onClick={fecharMenuCelular}>
+                                            <Icon size={20} strokeWidth={1.8} />{nome}
+                                        </a>
+                                    ) : (
+                                        <Link key={id} className="menu-celular-item" to={link} onClick={fecharMenuCelular}>
+                                            <Icon size={20} strokeWidth={1.8} />{nome}
+                                        </Link>
+                                    )
+                                ))}
+                                {logout && (
+                                    <button type="button" className="menu-celular-item menu-celular-sair" onClick={logout}>
+                                        <LogOut size={20} strokeWidth={1.8} />SAIR
+                                    </button>
+                                )}
+                            </div>
 
                             <NavDropdown
                                 title={<img src={IconMenu} alt="Opções" className="nav-icon-img" style={{ height: '2.5em', width: 'auto' }} />}
                                 id="colaborador-dropdown"
                                 align="end"
-                                className="custom-dropdown"
+                                className="custom-dropdown d-none d-lg-block"
                             >
                                 {/* Botões do Menu */}
                                 {botoes.map(({ id, nome, Icon, link, externo }) => (
