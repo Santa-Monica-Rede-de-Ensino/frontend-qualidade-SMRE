@@ -210,6 +210,13 @@
         }
     }
 
+    /* Botões lado a lado só no PC: em tablet, a largura extra faz a tabela vazar */
+    @media (min-width: 992px) {
+        .contracheque-acoes {
+            white-space: nowrap;
+        }
+    }
+
     .contracheque-rotulo-botao {
         display: none;
     }
