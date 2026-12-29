@@ -59,7 +59,8 @@ function TabelaRamais({ itens, mostrarUnidade, modoUnidades }) {
         return <div className="ramais-estado">Nenhum ramal encontrado.</div>;
     }
     return (
-        <Table striped hover responsive className={`ramais-tabela${modoUnidades ? ' ramais-tabela-unidades' : ''}`}>
+        // Roles explícitos: o Safari ignora a tabela quando o CSS troca o display dela
+        <Table striped hover responsive role="table" className={`ramais-tabela${modoUnidades ? ' ramais-tabela-unidades' : ''}`}>
             <colgroup>
                 <col className="ramais-col-setor" />
                 <col className="ramais-col-responsavel" />
@@ -67,26 +68,26 @@ function TabelaRamais({ itens, mostrarUnidade, modoUnidades }) {
                 <col className="ramais-col-ramal" />
                 {modoUnidades && <col className="ramais-col-telefone" />}
             </colgroup>
-            <thead>
-                <tr>
-                    <th>{modoUnidades ? 'Unidade' : 'Setor'}</th>
-                    <th>{modoUnidades ? 'Gestor de unidade' : 'Responsável'}</th>
-                    {mostrarUnidade && <th>Unidade</th>}
-                    <th>Ramal</th>
-                    {modoUnidades && <th>Telefone</th>}
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader">{modoUnidades ? 'Unidade' : 'Setor'}</th>
+                    <th role="columnheader">{modoUnidades ? 'Gestor de unidade' : 'Responsável'}</th>
+                    {mostrarUnidade && <th role="columnheader">Unidade</th>}
+                    <th role="columnheader">Ramal</th>
+                    {modoUnidades && <th role="columnheader">Telefone</th>}
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 {itens.map((item, i) => {
                     const telefone = modoUnidades ? telefoneDaUnidade(item.Setor) : null;
                     return (
-                        <tr key={i}>
-                            <td className="ramais-td-setor">{nomeSetor(item.Setor)}</td>
-                            <td>{item.Responsável || '—'}</td>
-                            {mostrarUnidade && <td>{ROTULOS_ABA[item.Unidade] ?? item.Unidade}</td>}
-                            <td><RamalLinks valor={item.Ramal} /></td>
+                        <tr key={i} role="row">
+                            <td role="cell" className="ramais-td-setor">{nomeSetor(item.Setor)}</td>
+                            <td role="cell" className="ramais-td-responsavel">{item.Responsável || '—'}</td>
+                            {mostrarUnidade && <td role="cell" className="ramais-td-unidade">{ROTULOS_ABA[item.Unidade] ?? item.Unidade}</td>}
+                            <td role="cell" className="ramais-td-ramal"><RamalLinks valor={item.Ramal} /></td>
                             {modoUnidades && (
-                                <td>{telefone ? <span className="ramais-numero">{telefone}</span> : '—'}</td>
+                                <td role="cell" className="ramais-td-telefone">{telefone ? <span className="ramais-numero">{telefone}</span> : '—'}</td>
                             )}
                         </tr>
                     );
