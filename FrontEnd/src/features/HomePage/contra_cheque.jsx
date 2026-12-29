@@ -75,21 +75,23 @@ const ContraCheque = () => {
 
     function createitem(item) {
         return (
-            <tr key={item.id}>
-                <td>{item.id}</td>
-                <td>
+            <tr key={item.id} role="row">
+                <td role="cell" className="contracheque-id">{item.id}</td>
+                <td role="cell" className="contracheque-acoes">
                     <Button onClick={() => enviaCC(item.id)} title="Enviar por e-mail" aria-label="Enviar por e-mail">
                         <i className="fa-regular fa-envelope"></i>
+                        <span className="contracheque-rotulo-botao">Enviar por e-mail</span>
                     </Button>{' '}
                     <Button onClick={() => baixaCC(item)} title="Baixar PDF" aria-label="Baixar PDF">
                         <i className="fa-solid fa-download"></i>
+                        <span className="contracheque-rotulo-botao">Baixar PDF</span>
                     </Button>
                 </td>
-                <td>{item.nome}</td>
-                <td>{item.matricula}</td>
-                <td>{item.tipo_doc}</td>
-                <td>{item.mes_ref}</td>
-                <td>{item.ano_ref}</td>
+                <td role="cell" className="contracheque-unidade">{item.nome}</td>
+                <td role="cell" className="contracheque-matricula">{item.matricula}</td>
+                <td role="cell" className="contracheque-doc">{item.tipo_doc}</td>
+                <td role="cell" className="contracheque-mes">{item.mes_ref}</td>
+                <td role="cell" className="contracheque-ano">{item.ano_ref}</td>
             </tr>
         );
     };
@@ -130,19 +132,20 @@ const ContraCheque = () => {
                 </button>
             </div>
             <div className="ListaComprovante" style={{ flex: 1, overflowY: 'auto' }}>
-                <Table striped className="tableComprovante">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Ação</th>
-                            <th>Unidade</th>
-                            <th>Matricula</th>
-                            <th>Doc</th>
-                            <th>Mês</th>
-                            <th>Ano</th>
+                {/* Roles explícitos: o Safari ignora a tabela quando o CSS troca o display dela */}
+                <Table striped role="table" className="tableComprovante tabela-contracheque">
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th role="columnheader">ID</th>
+                            <th role="columnheader">Ação</th>
+                            <th role="columnheader">Unidade</th>
+                            <th role="columnheader">Matricula</th>
+                            <th role="columnheader">Doc</th>
+                            <th role="columnheader">Mês</th>
+                            <th role="columnheader">Ano</th>
                         </tr>
                     </thead>
-                    <tbody className="tabela-scroll">
+                    <tbody role="rowgroup" className="tabela-scroll">
                         {comprovantes.map(createitem)}
                     </tbody>
                 </Table>

@@ -210,6 +210,106 @@
         }
     }
 
+    /* Botões lado a lado só no PC: em tablet, a largura extra faz a tabela vazar */
+    @media (min-width: 992px) {
+        .contracheque-acoes {
+            white-space: nowrap;
+        }
+    }
+
+    .contracheque-rotulo-botao {
+        display: none;
+    }
+
+    /* No celular cada documento vira um cartão: as 7 colunas não cabem na largura da tela */
+    @media (max-width: 767px) {
+        .tabela-contracheque,
+        .tabela-contracheque tbody {
+            display: block;
+            overflow: visible;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        /* Escondido só da vista: o leitor de tela ainda anuncia as colunas */
+        .tabela-contracheque thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .tabela-contracheque tbody tr {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            grid-template-areas:
+                "doc mes ano"
+                "unidade unidade unidade"
+                "matricula matricula matricula"
+                "id id id"
+                "acoes acoes acoes";
+            gap: 6px 0;
+            margin-bottom: 12px;
+            padding: 16px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 108, 181, 0.08);
+        }
+
+        .tableComprovante.tabela-contracheque tbody tr > td {
+            color: #2d3a4a;
+            padding: 0;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            overflow-wrap: anywhere;
+        }
+
+        .tableComprovante.tabela-contracheque tbody .contracheque-doc,
+        .tableComprovante.tabela-contracheque tbody .contracheque-mes,
+        .tableComprovante.tabela-contracheque tbody .contracheque-ano {
+            color: #006CB5;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .tableComprovante.tabela-contracheque tbody .contracheque-mes {
+            padding-left: 12px;
+        }
+
+        .contracheque-doc { grid-area: doc; }
+        .contracheque-mes { grid-area: mes; }
+        .contracheque-ano { grid-area: ano; }
+        .contracheque-unidade { grid-area: unidade; }
+        .contracheque-matricula { grid-area: matricula; }
+        .contracheque-id { grid-area: id; }
+
+        .contracheque-ano::before { content: '/'; }
+        .contracheque-matricula::before { content: 'Matrícula: '; }
+        .contracheque-id::before { content: 'ID: '; }
+        .tabela-contracheque td:empty::before { content: none; }
+
+        .contracheque-acoes {
+            grid-area: acoes;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .contracheque-acoes .btn {
+            flex: 1 1 auto;
+            min-height: 44px;
+            font-size: 0.85rem;
+        }
+
+        .contracheque-rotulo-botao {
+            display: inline;
+            margin-left: 8px;
+        }
+    }
+
     .h2texto {
         color: #4b4b4b;
 
