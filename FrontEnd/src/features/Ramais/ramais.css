@@ -226,12 +226,66 @@
         font-size: 0.7rem;
     }
 
-    .ramais-tabela {
-        font-size: 0.8rem;
+    .ramais-busca-input {
+        text-overflow: ellipsis;
     }
 
-    .ramais-tabela thead th,
-    .ramais-tabela tbody td {
-        padding: 10px 12px;
+    /* Cada ramal vira um item de lista: até 4 colunas não cabem na largura do celular */
+    .ramais-tabela,
+    .ramais-tabela tbody {
+        display: block;
+        font-size: 0.85rem;
     }
+
+    .ramais-tabela colgroup {
+        display: none;
+    }
+
+    /* Escondido só da vista: o leitor de tela ainda anuncia as colunas */
+    .ramais-tabela thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .ramais-tabela tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "setor ramal"
+            "responsavel telefone"
+            "unidade unidade";
+        gap: 2px 12px;
+        padding: 12px 16px;
+        background: white;
+        border-bottom: 1px solid rgba(0, 108, 181, 0.1);
+    }
+
+    .ramais-tabela tbody tr:nth-of-type(odd) {
+        background: #f2f2f2;
+    }
+
+    .ramais-tabela.table tbody tr > td {
+        padding: 0;
+        border: none;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .ramais-td-setor { grid-area: setor; }
+    .ramais-td-responsavel { grid-area: responsavel; }
+    .ramais-td-unidade { grid-area: unidade; }
+    .ramais-td-ramal { grid-area: ramal; }
+    .ramais-td-telefone { grid-area: telefone; }
+
+    .ramais-td-ramal,
+    .ramais-td-telefone {
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .ramais-td-ramal::before { content: 'Ramal '; }
+    .ramais-td-telefone::before { content: 'Tel. '; }
 }
